@@ -47,7 +47,7 @@ A person approves on the host. That path never goes through the adapter.
 ## Known limits
 
 - With a local `@mowaos/mcp` 0.15.0 host, two **processes** that write to one case at the same moment can both be
-  recorded for the same `expect`. Use one process per case.
+  recorded for the same `expect`. This is fixed in 0.15.1. If you must stay on 0.15.0, use one process per case.
 - On a local host, the agent's name is a label that your application chooses, not proof of identity.
 - If a run crashes just after the **agent** started a case, running it again can start a second one. Let the application
   start cases, as the quickstart does.

@@ -38,7 +38,7 @@ def load(name: str) -> Any:
     return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
 
 
-CALLS: dict[str, Any] = load("host/0.15.0.json")["calls"]
+CALLS: dict[str, Any] = load("host/0.15.2.json")["calls"]
 
 
 def body(label: str) -> Any:

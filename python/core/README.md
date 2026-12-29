@@ -24,8 +24,8 @@ For a remote host, use `MowaClient.http(url, headers={"Authorization": f"Bearer 
 - **Before the application acts on an approved effect,** call `effect_released(case_id, effect_id)`, and make the action
   idempotent, keyed on `effect_id`.
 - **Payloads are recorded permanently.** Keep secrets and unnecessary personal data out of them.
-- **One write at a time per case** holds within one process. Two processes on the same local 0.15.0 host can still
-  record two steps for the same `expect`.
+- **One write at a time per case:** the client ensures this within one process, and the host across processes. That needs
+  `@mowaos/mcp` 0.15.1 or later: on 0.15.0, two processes can record two steps for the same `expect`.
 - **Logs:** this package writes none. The MCP SDK it uses logs whole messages at `DEBUG` level, and can quote part of a
   malformed answer at `ERROR`. Keep the `mcp` logger above `DEBUG` in production.
 - A call can take a few minutes if the host hangs: each request waits up to `call_timeout`, and reads are tried 3 times.

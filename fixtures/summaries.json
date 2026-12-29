@@ -1,5 +1,5 @@
 {
-  "description": "What the model sees for a host answer (AC-20, AC-22, AC-61). Compare as JSON values; key order does not matter. 'call' names an answer in host/0.15.0.json. 'result' describes a result the capture does not hold; its 'current' is the case in the named answer.",
+  "description": "What the model sees for a host answer (AC-20, AC-22, AC-61). Compare as JSON values; key order does not matter. 'call' names an answer in host/0.15.2.json. 'result' describes a result the capture does not hold; its 'current' is the case in the named answer.",
   "cases": [
     {
       "name": "a new case",

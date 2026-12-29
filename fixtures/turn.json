@@ -1,5 +1,5 @@
 {
-  "description": "Whose turn it is (AC-25). 'view' names a call in host/0.15.0.json, or is the relevant part of a view.",
+  "description": "Whose turn it is (AC-25). 'view' names a call in host/0.15.2.json, or is the relevant part of a view.",
   "cases": [
     {
       "name": "a person's move is listed, but the agent can act",

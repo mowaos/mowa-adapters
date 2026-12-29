@@ -9,7 +9,7 @@ You need Python 3.11 or later, and Node 22.13 or later for a local host.
 
 ```bash
 pip install mowa-langgraph
-npm install -g @mowaos/mcp@0.15.0   # the host, as the command mowa-mcp
+npm install -g @mowaos/mcp@0.15.2   # the host, as the command mowa-mcp
 ```
 
 ## Quickstart

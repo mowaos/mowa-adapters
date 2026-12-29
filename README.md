@@ -4,8 +4,14 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: pre-release. There is nothing to install yet.** This repository holds the
-shared fixtures that every adapter must pass, the Python core, and the LangGraph profile.
+**Status: alpha.** LangGraph is the first framework. Before 1.0, a minor version may change the API.
+
+```bash
+pip install mowa-langgraph
+```
+
+Then follow the [quickstart](python/langgraph/README.md#quickstart). It needs a MO·WA host, which you can run locally.
+
 
 | Path | Contents |
 | --- | --- |

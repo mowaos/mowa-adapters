@@ -1,7 +1,7 @@
 # mowa-langgraph
 
 Let a LangGraph agent work on MO·WA cases. The agent proposes, the kernel decides, and the run pauses while a person
-must act. Pre-release.
+must act. Alpha: before 1.0, a minor version may change the API.
 
 ## Install
 

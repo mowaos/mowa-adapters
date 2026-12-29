@@ -1,6 +1,6 @@
 """Shared core of the MO·WA agent-framework adapters.
 
-Pre-release. `MowaClient` runs the five tools against a host; `summarize` makes what the model may see.
+`MowaClient` runs the five tools against a host; `summarize` makes what the model may see.
 """
 
 from .client import MowaClient, MowaConnectError

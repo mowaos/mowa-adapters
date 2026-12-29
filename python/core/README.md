@@ -1,6 +1,14 @@
 # mowa-adapter-core
 
-Shared core of the MO·WA agent-framework adapters. Pre-release.
+Shared core of the MO·WA agent-framework adapters. Alpha: before 1.0, a minor version may change the API.
+
+For LangGraph, install [mowa-langgraph](https://pypi.org/project/mowa-langgraph/), which includes this package. Use the
+core directly to build an adapter for another framework:
+
+```bash
+pip install mowa-adapter-core
+npm install -g @mowaos/mcp@0.15.2   # a local host, as the command mowa-mcp. Needs Node 22.13 or later
+```
 
 ```python
 from mowa_adapter_core import Handoff, MowaClient, summarize

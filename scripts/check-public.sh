@@ -50,8 +50,8 @@ if [ "${1:-}" = "--release" ]; then
   scan "the history" "$ours" git grep
   # GitHub commits merges made on its website as noreply@github.com.
   if git log --all --format='%ae%n%ce' | grep -vE '(@users\.noreply\.github\.com|^noreply@github\.com)$'; then err "author email in the history"; fi
-  # A sign-off may name a GitHub noreply address, and no other.
-  signoff='^Signed-off-by: [^<>]+ <[^<> ]+@users\.noreply\.github\.com>$'
+  # A sign-off may name a GitHub noreply address, or be Dependabot's own, and no other.
+  signoff='^Signed-off-by: ([^<>]+ <[^<> ]+@users\.noreply\.github\.com>|dependabot\[bot\] <support@github\.com>)$'
   git log --all --format='%an %cn%n%B' | grep -vE "$signoff" > "$found.log"
   if grep -i '^Signed-off-by:' "$found.log"; then err "personal email in a sign-off"; fi
   paths=("$found.log"); scan "commit messages" '^$' grep -H; rm -f "$found.log"

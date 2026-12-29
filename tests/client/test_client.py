@@ -177,7 +177,7 @@ async def test_a_client_that_is_behind_does_not_refuse_a_current_proposal(host: 
 # --- lost writes (T10) ---
 
 
-@pytest.mark.parametrize("fault", ["swallow", "die", "internal", "rpc_error", "wrong_shape"])
+@pytest.mark.parametrize("fault", ["swallow", "die", "internal", "recorded", "rpc_error", "wrong_shape"])
 async def test_t10_a_recorded_step_with_a_lost_answer_is_found(host: Host, fault: str) -> None:
     async with host.client(call_timeout=3.0) as mowa:
         case = await start(mowa)

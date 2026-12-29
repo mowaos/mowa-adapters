@@ -2,7 +2,7 @@
 
 - **Version:** 1.0, 2026-12-29
 - **Applies to:** every MO·WA agent-framework adapter
-- **Host baseline:** `@mowaos/mcp` 0.15.2. What this document says about it also holds for 0.15.0 and 0.15.1, except the `expect` race in 0.15.0 (section 8.4)
+- **Host baseline:** `@mowaos/mcp` 0.15.3. What this document says about it also holds for 0.15.0 to 0.15.2, except the `expect` race in 0.15.0 (section 8.4)
 
 This document says how an adapter talks to a MO·WA host, and what it owes the agent, the application and the person who approves. Where it disagrees with the host's released behaviour, the host wins and this document must be corrected.
 
@@ -148,11 +148,11 @@ An adapter lets an agent built in a framework work on MO·WA cases. The agent pr
 
 - **AC-20.** `COMMITTED` with `step.guardFailed: true` is a recorded step that the flow sent to its fallback state. It is neither an error nor a success of the intended move, and the summary for the model MUST say so.
 
-- **AC-62.** On a write, an answer that says the host *failed*, rather than decided, does not prove that nothing was recorded, whatever its message says. The core returns `UNKNOWN` for the codes `HOST_ERROR` and `INTERNAL`, and for any JSON-RPC error other than an expired session. It then checks the history as in AC-38. A host can fail after its commit, while it prepares the answer. On a read, these codes stay `REFUSED` with category `OPERATOR`.
+- **AC-62.** On a write, an answer that says the host *failed*, rather than decided, does not prove that nothing was recorded, whatever its message says. The core returns `UNKNOWN` for the codes `HOST_ERROR` and `INTERNAL`, and for any JSON-RPC error other than an expired session. It then checks the history as in AC-38. A host can fail after its commit, while it prepares the answer. Since 0.15.3 the local host then says that the step was recorded, still with the code `HOST_ERROR`. On a read, these codes stay `REFUSED` with category `OPERATOR`.
 
 ### 6.2 Host shapes
 
-Types from `@mowaos/mcp` 0.15.2, returned in `structuredContent`:
+Types from `@mowaos/mcp` 0.15.3, returned in `structuredContent`:
 
 ```ts
 interface CaseView {
@@ -434,7 +434,7 @@ None is required. Each would also help MCP clients that don't use these adapters
 
 | Claim | How it was checked, December 2026 |
 | --- | --- |
-| Tool names, shapes and refusal format | Captured from a real `mowa-mcp` over stdio with the example flow. The answers of 0.15.0, 0.15.1 and 0.15.2 are the same apart from the version |
+| Tool names, shapes and refusal format | Captured from a real `mowa-mcp` over stdio with the example flow. The answers of 0.15.0 to 0.15.3 are the same apart from the version |
 | Unknown arguments are ignored | A proposal with an extra `actor: "HUMAN"` was recorded as the agent's, in 0.15.0 and 0.15.2 |
 | The local host serves bundles to agents | Read over MCP from 0.15.0 |
 | `expect` race | 60 rounds of two proposals sent together to one host over stdio: 0.15.0 recorded both in all 60, 0.15.1 in none. With one proposal from each of two or four processes, neither recorded two in 300 rounds |

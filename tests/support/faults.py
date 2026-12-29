@@ -31,6 +31,9 @@ def altered(request: Message, answer: Message, fault: str, first: Message) -> Me
     """The answer the client sees instead of the host's. The host has already handled the request."""
     if fault == "internal":
         return refusal(request, "INTERNAL", "Something failed. The step was not saved, please retry.")
+    if fault == "recorded":  # what the local host says since 0.15.3 when it fails after a commit
+        text = "Step 1 (PROPOSE_TOOL_CALL) was recorded, but the host failed while preparing its answer."
+        return refusal(request, "HOST_ERROR", text)
     if fault == "rpc_error":
         return {"jsonrpc": "2.0", "id": request["id"], "error": {"code": -32603, "message": "Internal error"}}
     if fault == "wrong_shape":

@@ -17,7 +17,7 @@ def load(name: str) -> Any:
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
-HOST = load("host/0.15.0.json")
+HOST = load("host/0.15.2.json")
 CALLS: dict[str, Any] = HOST["calls"]
 SCHEMA = load("schemas/host-0.15.schema.json")
 TOOLS = {t["name"]: t for t in load("tools.json")["tools"]}

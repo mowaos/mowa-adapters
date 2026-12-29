@@ -35,8 +35,8 @@ class Host:
         path = os.environ["PATH"]
         self.env = {"PATH": path, "HOME": str(folder), "NO_COLOR": "1", "MOWA_MCP_UNATTENDED": "1"}
         self.cli = [node, str(PACKAGE / "dist/cli.js")]
-        # The example flow, and one move that returns to its own state. On such a move a 0.15.0 host
-        # records both of two proposals sent at once (SPEC-ADAPTER-CORE-01, section 8.4).
+        # The example flow, and one move that returns to its own state. On such a move the state
+        # alone cannot refuse the second of two proposals sent at once (SPEC-ADAPTER-CORE-01, section 8.4).
         flow = folder / "flow.json"
         example = json.loads((PACKAGE / "examples/tool-guardrail.flow.json").read_text())
         example["nodes"]["waiting"]["transitions"]["NOTE"] = {"to": "waiting", "allowedActors": ["AI"]}

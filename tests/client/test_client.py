@@ -137,6 +137,33 @@ async def test_t9_parallel_proposals_record_one_step(host: Host) -> None:
         assert host.sent("mowa_propose") == sent
 
 
+async def test_the_host_itself_records_one_of_two_proposals_sent_together(host: Host) -> None:
+    """Straight to the host, in one write: the client's lock would hide the host's part. 0.15.0 fails."""
+    pipe = asyncio.subprocess.PIPE
+    process = await asyncio.create_subprocess_exec(*host.serve, env=host.env, stdin=pipe, stdout=pipe)
+    assert process.stdin and process.stdout
+
+    async def send(*requests: tuple[str, dict[str, Any]]) -> list[Any]:
+        assert process.stdin and process.stdout
+        lines = [
+            json.dumps({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
+            for i, (method, params) in enumerate(requests)
+        ]
+        process.stdin.write(("\n".join(lines) + "\n").encode())
+        return [json.loads(await process.stdout.readline())["result"] for _ in requests]
+
+    info = {"name": "test-agent", "version": "1"}
+    await send(("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": info}))
+    process.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+    [started] = await send(("tools/call", {"name": "mowa_start_case", "arguments": {}}))
+    case = started["structuredContent"]["case"]
+    move = {"caseId": case["caseId"], "event": "NOTE", "expect": case["expect"]}
+    answers = await send(*[("tools/call", {"name": "mowa_propose", "arguments": move})] * 2)
+    process.stdin.close()
+    await process.wait()
+    assert sorted(a["structuredContent"].get("code", "recorded") for a in answers) == ["STALE", "recorded"]
+
+
 async def test_a_client_that_is_behind_does_not_refuse_a_current_proposal(host: Host) -> None:
     async with host.client() as mowa:
         case = await start(mowa)

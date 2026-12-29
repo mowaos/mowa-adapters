@@ -57,6 +57,7 @@ class MowaRef(TypedDict):
     expect: str
     turn: Literal["READY", "WAITING", "ENDED", "STUCK"]
 
+
 class MowaState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     mowa: MowaRef | None

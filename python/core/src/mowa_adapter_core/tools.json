@@ -1,0 +1,112 @@
+{
+  "description": "The tools every adapter shows the model (AC-8 to AC-14).",
+  "tools": [
+    {
+      "name": "mowa_list_cases",
+      "writes": false,
+      "description": "List recent cases, newest first, with their current state.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many cases. The default is 20."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mowa_start_case",
+      "writes": true,
+      "description": "Start a new case on the configured workflow. Returns the case id for the other tools. Start one only when no open case fits.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "payloadJson": {
+            "type": "string",
+            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. It is recorded permanently, so include no secrets. Whole numbers only, and no key twice."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mowa_list_actions",
+      "writes": false,
+      "description": "Show a case's current state, the moves you may propose now, what waits for a person, and the 'expect' value that mowa_propose needs.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "description": "The case id, exactly as another mowa tool returned it."
+          }
+        },
+        "required": [
+          "caseId"
+        ]
+      }
+    },
+    {
+      "name": "mowa_propose",
+      "writes": true,
+      "description": "Propose a move on a case. The workflow's rules and the host's facts decide; you cannot approve, confirm effects or supply facts. A refusal is a decision, not an error to work around. If a person must act, say so and stop.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "description": "The case id, exactly as another mowa tool returned it."
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "description": "The move's event name, exactly as listed in the case's actions."
+          },
+          "expect": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The case's latest 'expect' value, copied exactly. If the case has changed since, the move is refused as STALE."
+          },
+          "payloadJson": {
+            "type": "string",
+            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. It is recorded permanently, so include no secrets. Whole numbers only, and no key twice."
+          }
+        },
+        "required": [
+          "caseId",
+          "event",
+          "expect"
+        ]
+      }
+    },
+    {
+      "name": "mowa_get_case",
+      "writes": false,
+      "description": "Show a case's full history: each step, who made it, and each effect with its status.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "description": "The case id, exactly as another mowa tool returned it."
+          }
+        },
+        "required": [
+          "caseId"
+        ]
+      }
+    }
+  ]
+}

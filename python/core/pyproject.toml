@@ -1,0 +1,36 @@
+[project]
+name = "mowa-adapter-core"
+version = "0.1.0"
+description = "Shared core of the MO·WA agent-framework adapters"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Bruce Gardiner (ScrAtcH)" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  # The client uses the SDK's middleware, which may change in a 2.x minor release.
+  "mcp>=2.4.1,<2.5",
+  "httpx2>=2.10,<3",
+  "opentelemetry-api>=1.28,<2",
+  "pydantic>=2.12,<3",
+]
+
+[project.urls]
+Source = "https://github.com/mowaos/mowa-adapters"
+"MO·WA OS" = "https://github.com/mowaos/mowa-kernel"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mowa_adapter_core"]
+

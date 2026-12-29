@@ -1,0 +1,145 @@
+{
+  "description": "Whose turn it is (AC-25). 'view' names a call in host/0.15.0.json, or is the relevant part of a view.",
+  "cases": [
+    {
+      "name": "a person's move is listed, but the agent can act",
+      "view": "actions.waiting",
+      "config": {},
+      "turn": "READY"
+    },
+    {
+      "name": "same, configured",
+      "view": "actions.waiting",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "turn": "READY"
+    },
+    {
+      "name": "only a person can move",
+      "view": "actions.blocked",
+      "config": {},
+      "turn": "WAITING"
+    },
+    {
+      "name": "the agent can still withdraw, no settings",
+      "view": "actions.proposed",
+      "config": {},
+      "turn": "READY"
+    },
+    {
+      "name": "the same state is a handover",
+      "view": "actions.proposed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "turn": "WAITING"
+    },
+    {
+      "name": "an old effect of another kind does not hold up the agent",
+      "view": "actions.waiting_with_old_effect",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "turn": "READY"
+    },
+    {
+      "name": "an effect waits, no settings",
+      "view": "actions.executed_effect_waiting",
+      "config": {},
+      "turn": "READY"
+    },
+    {
+      "name": "an effect waits, configured",
+      "view": "actions.executed_effect_waiting",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "turn": "WAITING"
+    },
+    {
+      "name": "the effect was confirmed",
+      "view": "actions.executed_effect_confirmed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "turn": "READY"
+    },
+    {
+      "name": "ended",
+      "view": "actions.closed",
+      "config": {},
+      "turn": "ENDED"
+    },
+    {
+      "name": "ended wins over a waiting effect",
+      "view": "actions.closed",
+      "config": {
+        "handoffEffects": [
+          "flag_for_review"
+        ]
+      },
+      "turn": "ENDED"
+    },
+    {
+      "name": "only an effect waits",
+      "view": {
+        "terminal": false,
+        "state": "s",
+        "actions": [],
+        "waitingFor": [],
+        "awaitingConfirmation": [
+          {
+            "effectId": "e",
+            "kind": "k",
+            "payload": {}
+          }
+        ]
+      },
+      "config": {},
+      "turn": "WAITING"
+    },
+    {
+      "name": "nobody can move",
+      "view": {
+        "terminal": false,
+        "state": "s",
+        "actions": [],
+        "waitingFor": [],
+        "awaitingConfirmation": []
+      },
+      "config": {},
+      "turn": "STUCK"
+    }
+  ]
+}

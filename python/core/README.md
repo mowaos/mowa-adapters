@@ -1,0 +1,31 @@
+# mowa-adapter-core
+
+Shared core of the MO·WA agent-framework adapters. Pre-release.
+
+```python
+from mowa_adapter_core import Handoff, MowaClient, summarize
+
+handoff = Handoff(states=["proposed", "blocked"], effects=["call_tool"])
+
+async with MowaClient.stdio(
+    "mowa-mcp",
+    ["serve", "--flow", "flow.json", "--facts", "facts.json", "--db", "case.db"],
+    client_name="my-agent",
+) as mowa:
+    result = await mowa.call("mowa_start_case", {"payloadJson": '{"tool": "web_search"}'})
+    print(summarize(result, handoff))  # the only part the model may see
+```
+
+For a remote host, use `MowaClient.http(url, headers={"Authorization": f"Bearer {token}"})`.
+
+- **Outcomes are values:** `Ok`, `Committed`, `Refused` or `Unknown`. Only opening the client raises (`MowaConnectError`).
+- **`Unknown` means a write may or may not be recorded.** The client never sends it again. Let a person or an operator
+  look at the case.
+- **Before the application acts on an approved effect,** call `effect_released(case_id, effect_id)`, and make the action
+  idempotent, keyed on `effect_id`.
+- **Payloads are recorded permanently.** Keep secrets and unnecessary personal data out of them.
+- **One write at a time per case** holds within one process. Two processes on the same local 0.15.0 host can still
+  record two steps for the same `expect`.
+- **Logs:** this package writes none. The MCP SDK it uses logs whole messages at `DEBUG` level, and can quote part of a
+  malformed answer at `ERROR`. Keep the `mcp` logger above `DEBUG` in production.
+- A call can take a few minutes if the host hangs: each request waits up to `call_timeout`, and reads are tried 3 times.

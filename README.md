@@ -1,0 +1,34 @@
+# MO·WA Adapters
+
+Adapters that let agents built in common frameworks work on
+[MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
+decides, and a person approves.
+
+**Status: pre-release. There is nothing to install yet.** This repository holds the
+shared fixtures that every adapter must pass, the Python core, and the LangGraph profile.
+
+| Path | Contents |
+| --- | --- |
+| `fixtures/` | Language-neutral test cases, and responses captured from a real host |
+| `python/core/` | `mowa-adapter-core`: the client, tool definitions, payload checks, results and summaries |
+| `python/langgraph/` | `mowa-langgraph`: the LangGraph profile. Its README has a quickstart |
+| `docs/` | [Threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
+| `tests/host/` | The pinned host, and the script that captures its responses |
+
+## Checks
+
+Needs [uv](https://docs.astral.sh/uv/), and Node 22.13 or later for the host.
+
+```bash
+npm ci --prefix tests/host --ignore-scripts
+uv sync --all-packages
+uv run ruff check . && uv run ruff format --check .
+uv run mypy
+uv run pytest
+node tests/host/capture.mjs --check   # the real host still answers as captured
+bash scripts/check-public.sh
+```
+
+Rule numbers such as `AC-38` or `LG-6` in the code refer to the adapters' design contract, which is not published yet.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

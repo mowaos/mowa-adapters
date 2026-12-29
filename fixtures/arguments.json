@@ -1,0 +1,207 @@
+{
+  "description": "Tool arguments (AC-11, section 4.3). An invalid call is refused as INVALID_ARGUMENT and nothing is sent.",
+  "cases": [
+    {
+      "name": "list without a limit",
+      "tool": "mowa_list_cases",
+      "arguments": {},
+      "valid": true
+    },
+    {
+      "name": "list with a limit",
+      "tool": "mowa_list_cases",
+      "arguments": {
+        "limit": 200
+      },
+      "valid": true
+    },
+    {
+      "name": "limit too large",
+      "tool": "mowa_list_cases",
+      "arguments": {
+        "limit": 201
+      },
+      "valid": false
+    },
+    {
+      "name": "limit as text",
+      "tool": "mowa_list_cases",
+      "arguments": {
+        "limit": "5"
+      },
+      "valid": false
+    },
+    {
+      "name": "limit as a boolean",
+      "tool": "mowa_list_cases",
+      "arguments": {
+        "limit": true
+      },
+      "valid": false
+    },
+    {
+      "name": "start without a payload",
+      "tool": "mowa_start_case",
+      "arguments": {},
+      "valid": true
+    },
+    {
+      "name": "start with a chosen case id",
+      "tool": "mowa_start_case",
+      "arguments": {
+        "caseId": "case-1"
+      },
+      "valid": false
+    },
+    {
+      "name": "payload as an object",
+      "tool": "mowa_start_case",
+      "arguments": {
+        "payload": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "propose",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": true
+    },
+    {
+      "name": "propose with a payload",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "payloadJson": "{}"
+      },
+      "valid": true
+    },
+    {
+      "name": "propose without expect",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT"
+      },
+      "valid": false
+    },
+    {
+      "name": "expect in upper case",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "valid": false
+    },
+    {
+      "name": "expect with a line break",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+      },
+      "valid": false
+    },
+    {
+      "name": "extra field: actor",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "actor": "HUMAN"
+      },
+      "valid": false
+    },
+    {
+      "name": "extra field: facts",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "facts": {
+          "policy:budget": "PASS"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "extra field: ctx",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ctx": {
+          "asOf": 1
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "extra field: payload",
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-1",
+        "event": "SUBMIT",
+        "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "payload": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "wrapped arguments",
+      "tool": "mowa_propose",
+      "arguments": {
+        "args": {
+          "caseId": "case-1",
+          "event": "SUBMIT",
+          "expect": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "case id of 64 characters",
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "valid": true
+    },
+    {
+      "name": "case id of 65 characters",
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "valid": false
+    },
+    {
+      "name": "empty case id",
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": ""
+      },
+      "valid": false
+    },
+    {
+      "name": "case id with a slash",
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "case-1/bundle"
+      },
+      "valid": false
+    }
+  ]
+}

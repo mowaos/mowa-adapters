@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a 0.15 host returns in structuredContent. Strict on purpose, to notice a changed host. Adapters themselves ignore unknown fields (AC-21).",
+  "$defs": {
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caseId": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expect": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "guarded": {
+                "type": "boolean"
+              },
+              "onGuardFail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "to",
+              "guarded"
+            ]
+          }
+        },
+        "waitingFor": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "allowedActors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "event",
+              "to",
+              "allowedActors"
+            ]
+          }
+        },
+        "awaitingConfirmation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "payload": {}
+            },
+            "required": [
+              "effectId",
+              "kind"
+            ]
+          }
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        }
+      },
+      "required": [
+        "caseId",
+        "workflow",
+        "state",
+        "terminal",
+        "version",
+        "expect",
+        "actions",
+        "waitingFor",
+        "awaitingConfirmation",
+        "facts"
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event": {
+          "type": "string"
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": "string"
+        },
+        "guardFailed": {
+          "type": "boolean"
+        },
+        "decisionHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "resultHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "effectId",
+              "kind",
+              "status"
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "event",
+        "from",
+        "to",
+        "guardFailed",
+        "decisionHash",
+        "resultHash",
+        "effects"
+      ]
+    },
+    "committed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "case": {
+          "$ref": "#/$defs/view"
+        },
+        "step": {
+          "$ref": "#/$defs/step"
+        }
+      },
+      "required": [
+        "ok",
+        "case",
+        "step"
+      ]
+    },
+    "refused": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {},
+        "current": {
+          "$ref": "#/$defs/view"
+        }
+      },
+      "required": [
+        "ok",
+        "code",
+        "message"
+      ]
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              },
+              "workflow": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "caseId",
+              "workflow",
+              "state",
+              "version"
+            ]
+          }
+        }
+      },
+      "required": [
+        "cases"
+      ]
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "$ref": "#/$defs/view"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "event": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": "string"
+              },
+              "guardFailed": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "resultHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "traceparent": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "event",
+              "actor",
+              "from",
+              "to",
+              "guardFailed",
+              "at",
+              "resultHash"
+            ]
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "payload": {},
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "effectId",
+              "kind",
+              "status"
+            ]
+          }
+        }
+      },
+      "required": [
+        "case",
+        "steps",
+        "effects"
+      ]
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "description": "A mowa_propose whose answer was lost (AC-37, AC-38). 'sent' was sent at case version 3. 'read' is the steps after version 3 that mowa_get_case then shows, or null if that read fails. The proposal is never sent again.",
+  "sent": {
+    "event": "PROPOSE_TOOL_CALL",
+    "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+    "version": 3
+  },
+  "cases": [
+    {
+      "name": "recorded, and the trace proves it",
+      "read": [
+        {
+          "version": 4,
+          "event": "PROPOSE_TOOL_CALL",
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+        }
+      ],
+      "outcome": "COMMITTED"
+    },
+    {
+      "name": "recorded, then another step followed",
+      "read": [
+        {
+          "version": 4,
+          "event": "PROPOSE_TOOL_CALL",
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+        },
+        {
+          "version": 5,
+          "event": "APPROVE_CALL"
+        }
+      ],
+      "outcome": "COMMITTED"
+    },
+    {
+      "name": "the same event from another call",
+      "read": [
+        {
+          "version": 4,
+          "event": "PROPOSE_TOOL_CALL",
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-c8be6b7169203331-01"
+        }
+      ],
+      "outcome": "UNKNOWN"
+    },
+    {
+      "name": "a host that returns no trace",
+      "read": [
+        {
+          "version": 4,
+          "event": "PROPOSE_TOOL_CALL"
+        }
+      ],
+      "outcome": "UNKNOWN"
+    },
+    {
+      "name": "nothing recorded yet",
+      "read": [],
+      "outcome": "UNKNOWN"
+    },
+    {
+      "name": "the read fails too",
+      "read": null,
+      "outcome": "UNKNOWN"
+    },
+    {
+      "name": "the trace is on a later step than the one sent",
+      "read": [
+        {
+          "version": 4,
+          "event": "WITHDRAW"
+        },
+        {
+          "version": 5,
+          "event": "PROPOSE_TOOL_CALL",
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+        }
+      ],
+      "outcome": "UNKNOWN"
+    }
+  ]
+}

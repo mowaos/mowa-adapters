@@ -1,0 +1,20 @@
+# Tested versions
+
+A version is listed only if the whole test suite passed with it.
+
+| | 0.1.0 |
+| --- | --- |
+| Host: `@mowaos/mcp` | 0.15.0 |
+| Python | 3.11, 3.12, 3.13 |
+| Node, for a local host | 22.13 or later (the host's own requirement) |
+| `mcp` | 2.4.1 |
+| `langgraph` | 1.3.6 |
+| `langchain-core` | 1.9.7, 1.9.8 |
+| `pydantic` | 2.12.0, 2.14.4 |
+| `httpx2` | 2.10.0, 2.18.3, 2.18.4 |
+| `opentelemetry-api` | 1.28.0, 1.46.2 |
+
+- **Another host version:** the client refuses a host whose tools don't fit (`INCOMPATIBLE_HOST`). A new minor version
+  of the host is supported once the suite passes on it.
+- **`mcp` stays below 2.5,** because the client uses a part of the SDK that may change in a minor release.
+- **Not tested:** a live model, LangSmith, and remote hosts over TLS.

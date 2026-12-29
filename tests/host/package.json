@@ -1,0 +1,9 @@
+{
+  "name": "mowa-adapters-test-host",
+  "private": true,
+  "description": "The pinned host the adapters are tested against",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "dependencies": { "@mowaos/mcp": "0.15.0" }
+}

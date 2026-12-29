@@ -1,0 +1,679 @@
+{
+  "description": "What the model sees for a host answer (AC-20, AC-22, AC-61). Compare as JSON values; key order does not matter. 'call' names an answer in host/0.15.0.json. 'result' describes a result the capture does not hold; its 'current' is the case in the named answer.",
+  "cases": [
+    {
+      "name": "a new case",
+      "call": "start",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "COMMITTED",
+        "step": {
+          "version": 0,
+          "event": "CASE_STARTED",
+          "from": null,
+          "to": "waiting",
+          "guardFailed": false
+        },
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "waiting",
+          "turn": "READY",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000001",
+          "actions": [
+            {
+              "event": "PROPOSE_TOOL_CALL",
+              "to": "proposed"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "CLOSE",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": []
+        }
+      }
+    },
+    {
+      "name": "a recorded step, now a person's turn",
+      "call": "propose.committed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "COMMITTED",
+        "step": {
+          "version": 3,
+          "event": "PROPOSE_TOOL_CALL",
+          "from": "waiting",
+          "to": "proposed",
+          "guardFailed": false
+        },
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the conditions failed",
+      "call": "propose.guard_failed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "COMMITTED",
+        "note": "The conditions for this move were not met, so the workflow sent the case to 'blocked' instead. This is recorded. Do not retry it.",
+        "step": {
+          "version": 1,
+          "event": "PROPOSE_TOOL_CALL",
+          "from": "waiting",
+          "to": "blocked",
+          "guardFailed": true
+        },
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "blocked",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000003",
+          "actions": [],
+          "waitingFor": [
+            {
+              "event": "DISMISS",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "reserved for a person",
+      "call": "refused.UNAUTHORIZED",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "UNAUTHORIZED",
+        "category": "NEEDS_PERSON",
+        "message": "Refused: actor type AI may not do APPROVE_CALL here. Nothing was recorded.",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the case changed",
+      "call": "refused.STALE",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "STALE",
+        "category": "REREAD",
+        "message": "The case changed since you last read it. Nothing was done. Here is the case as it is now.",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the host's facts file is broken: its path stays hidden",
+      "call": "refused.HOST_FACTS_INVALID",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "HOST_FACTS_INVALID",
+        "category": "NEEDS_FACTS",
+        "message": "The host's facts are missing or wrong. Only the host's operator can fix this. Nothing was recorded.",
+        "case": {
+          "caseId": "case-000000000003",
+          "state": "waiting",
+          "turn": "READY",
+          "expect": "000000000000000000000000000000000000000000000000000000000000000f",
+          "actions": [
+            {
+              "event": "PROPOSE_TOOL_CALL",
+              "to": "proposed"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "CLOSE",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": []
+        }
+      }
+    },
+    {
+      "name": "no such case",
+      "call": "refused.UNKNOWN_CASE",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "UNKNOWN_CASE",
+        "category": "FIX_CALL",
+        "message": "No case 'case-missing'. Start one, or list cases."
+      }
+    },
+    {
+      "name": "the case's moves",
+      "call": "actions.closed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "OK",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "closed",
+          "turn": "ENDED",
+          "expect": "000000000000000000000000000000000000000000000000000000000000000b",
+          "actions": [],
+          "waitingFor": [],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "history shows that a person rejected the effect",
+      "call": "case.effect_rejected",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "OK",
+        "case": {
+          "caseId": "case-000000000002",
+          "state": "executed",
+          "turn": "READY",
+          "expect": "000000000000000000000000000000000000000000000000000000000000000c",
+          "actions": [
+            {
+              "event": "REPORT_RESULT",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [],
+          "effectsWaiting": []
+        },
+        "steps": [
+          {
+            "version": 0,
+            "event": "CASE_STARTED",
+            "actor": "AI:ai:fixture-agent",
+            "from": null,
+            "to": "waiting",
+            "guardFailed": false
+          },
+          {
+            "version": 1,
+            "event": "PROPOSE_TOOL_CALL",
+            "actor": "AI:ai:fixture-agent",
+            "from": "waiting",
+            "to": "proposed",
+            "guardFailed": false
+          },
+          {
+            "version": 2,
+            "event": "APPROVE_CALL",
+            "actor": "HUMAN:person:reviewer",
+            "from": "proposed",
+            "to": "executed",
+            "guardFailed": false
+          }
+        ],
+        "effects": [
+          {
+            "kind": "call_tool",
+            "status": "REJECTED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cases",
+      "call": "cases",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "OK",
+        "cases": [
+          {
+            "caseId": "case-000000000003",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "waiting",
+            "version": 0
+          },
+          {
+            "caseId": "case-000000000002",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "executed",
+            "version": 2
+          },
+          {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "closed",
+            "version": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "a lost proposal",
+      "result": {
+        "outcome": "UNKNOWN",
+        "code": "RESULT_LOST",
+        "current": "refused.STALE"
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "UNKNOWN",
+        "code": "RESULT_LOST",
+        "message": "It is not known whether this was recorded, and it may still be recorded later. Do not send it again. Report this and stop.",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a lost start, or a failed read after a lost proposal",
+      "result": {
+        "outcome": "UNKNOWN",
+        "code": "RESULT_LOST"
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "UNKNOWN",
+        "code": "RESULT_LOST",
+        "message": "It is not known whether this was recorded, and it may still be recorded later. Do not send it again. Report this and stop."
+      }
+    },
+    {
+      "name": "the host failed during a write",
+      "result": {
+        "outcome": "UNKNOWN",
+        "code": "INTERNAL",
+        "message": "Something failed at /srv/host/db. The step was not saved, please retry."
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "UNKNOWN",
+        "code": "INTERNAL",
+        "message": "It is not known whether this was recorded, and it may still be recorded later. Do not send it again. Report this and stop."
+      }
+    },
+    {
+      "name": "the host has no flow",
+      "result": {
+        "outcome": "REFUSED",
+        "source": "HOST",
+        "code": "NO_FLOW",
+        "message": "This host has no flow for new cases (start it with --flow)."
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "NO_FLOW",
+        "category": "OPERATOR",
+        "message": "This call could not be handled. An operator must look into it. Do not try it again."
+      }
+    },
+    {
+      "name": "a code this version does not know",
+      "result": {
+        "outcome": "REFUSED",
+        "source": "HOST",
+        "code": "SOMETHING_NEW",
+        "message": "See /srv/host/config.",
+        "current": "refused.STALE"
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "SOMETHING_NEW",
+        "category": "OPERATOR",
+        "message": "This call could not be handled. An operator must look into it. Do not try it again.",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the adapter noticed that the case changed",
+      "result": {
+        "outcome": "REFUSED",
+        "source": "ADAPTER",
+        "code": "STALE",
+        "message": "The case has changed since this 'expect' value. Nothing was sent. Here is the case as it is now.",
+        "current": "refused.STALE"
+      },
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "STALE",
+        "category": "REREAD",
+        "message": "The case has changed since this 'expect' value. Nothing was sent. Here is the case as it is now.",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "proposed",
+          "turn": "WAITING",
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the case has ended",
+      "call": "refused.SESSION_TERMINAL",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "summary": {
+        "outcome": "REFUSED",
+        "code": "SESSION_TERMINAL",
+        "category": "ENDED",
+        "message": "Refused: the case has ended (state closed).",
+        "case": {
+          "caseId": "case-000000000001",
+          "state": "closed",
+          "turn": "ENDED",
+          "expect": "000000000000000000000000000000000000000000000000000000000000000b",
+          "actions": [],
+          "waitingFor": [],
+          "effectsWaiting": [
+            "flag_for_review"
+          ]
+        }
+      }
+    }
+  ]
+}

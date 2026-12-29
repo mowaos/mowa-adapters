@@ -1,0 +1,1717 @@
+{
+  "host": "@mowaos/mcp",
+  "version": "0.15.0",
+  "flow": "examples/tool-guardrail.flow.json",
+  "tools": [
+    {
+      "name": "mowa_list_cases",
+      "title": "List cases",
+      "description": "List recent cases, newest first, with their current state.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many cases (default 20)."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mowa_start_case",
+      "title": "Start a case",
+      "description": "Start a new case on this server's workflow. Returns the case id to pass to the other tools. Cases are kept until a person deletes the database.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "type": "object",
+            "description": "Optional data recorded with the start event."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "mowa_list_actions",
+      "title": "List actions",
+      "description": "Show a case's current state, the moves you may propose now, the moves that wait for a person, effects awaiting confirmation, and the 'expect' value to pass to mowa_propose.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "description": "The case id, as returned by mowa_start_case or mowa_list_cases."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "mowa_propose",
+      "title": "Propose a move",
+      "description": "Propose an event on a case. The kernel checks the flow's rules and the host's facts, then either records the step or refuses it (nothing is recorded). Put your work (a draft, a tool call you want to make, extracted values) in payload: it is recorded and hashed with the step.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "event"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "description": "The case id, as returned by mowa_start_case or mowa_list_cases."
+          },
+          "event": {
+            "type": "string",
+            "description": "The event name, from mowa_list_actions (for example PROPOSE_TOOL_CALL)."
+          },
+          "payload": {
+            "type": "object",
+            "description": "Data recorded with the event. Integers only for numbers."
+          },
+          "expect": {
+            "type": "string",
+            "description": "The case's 'expect' value from your last read. If the case changed since, the move is refused as STALE."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "mowa_get_case",
+      "title": "Get a case's history",
+      "description": "Show a case's full history: every step, who made it, where it went, and every effect with its status.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "description": "The case id, as returned by mowa_start_case or mowa_list_cases."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ],
+  "calls": {
+    "start": {
+      "tool": "mowa_start_case",
+      "arguments": {
+        "payload": {
+          "note": "fixture"
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Recorded step 0: CASE_STARTED, start → waiting.\n\nCase case-000000000001 is in state waiting. expect: 0000000000000000000000000000000000000000000000000000000000000001\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "waiting",
+            "terminal": false,
+            "version": 0,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000001",
+            "actions": [
+              {
+                "event": "PROPOSE_TOOL_CALL",
+                "to": "proposed",
+                "guarded": true,
+                "onGuardFail": "blocked"
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "CLOSE",
+                "to": "closed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "step": {
+            "version": 0,
+            "event": "CASE_STARTED",
+            "from": null,
+            "to": "waiting",
+            "guardFailed": false,
+            "decisionHash": "0000000000000000000000000000000000000000000000000000000000000002",
+            "resultHash": "0000000000000000000000000000000000000000000000000000000000000001",
+            "effects": []
+          }
+        },
+        "isError": false
+      }
+    },
+    "actions.waiting": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state waiting. expect: 0000000000000000000000000000000000000000000000000000000000000001\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "waiting",
+          "terminal": false,
+          "version": 0,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000001",
+          "actions": [
+            {
+              "event": "PROPOSE_TOOL_CALL",
+              "to": "proposed",
+              "guarded": true,
+              "onGuardFail": "blocked"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "CLOSE",
+              "to": "closed",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "awaitingConfirmation": [],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "propose.guard_failed": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "PROPOSE_TOOL_CALL",
+        "payload": {
+          "tool": "web_search"
+        },
+        "expect": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Recorded step 1: PROPOSE_TOOL_CALL, waiting → blocked (the conditions failed, so the flow sent it here). Effects: flag_for_review (waiting for a person to confirm).\n\nCase case-000000000001 is in state blocked. expect: 0000000000000000000000000000000000000000000000000000000000000003\nYou have no moves here.\nWaiting for others: DISMISS by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "blocked",
+            "terminal": false,
+            "version": 1,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000003",
+            "actions": [],
+            "waitingFor": [
+              {
+                "event": "DISMISS",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "FAIL"
+            }
+          },
+          "step": {
+            "version": 1,
+            "event": "PROPOSE_TOOL_CALL",
+            "from": "waiting",
+            "to": "blocked",
+            "guardFailed": true,
+            "decisionHash": "0000000000000000000000000000000000000000000000000000000000000004",
+            "resultHash": "0000000000000000000000000000000000000000000000000000000000000003",
+            "effects": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "status": "AWAIT_CONFIRMATION"
+              }
+            ]
+          }
+        },
+        "isError": false
+      }
+    },
+    "actions.blocked": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state blocked. expect: 0000000000000000000000000000000000000000000000000000000000000003\nYou have no moves here.\nWaiting for others: DISMISS by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "blocked",
+          "terminal": false,
+          "version": 1,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000003",
+          "actions": [],
+          "waitingFor": [
+            {
+              "event": "DISMISS",
+              "to": "waiting",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "FAIL"
+          }
+        },
+        "isError": false
+      }
+    },
+    "actions.waiting_with_old_effect": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state waiting. expect: 0000000000000000000000000000000000000000000000000000000000000005\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "waiting",
+          "terminal": false,
+          "version": 2,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000005",
+          "actions": [
+            {
+              "event": "PROPOSE_TOOL_CALL",
+              "to": "proposed",
+              "guarded": true,
+              "onGuardFail": "blocked"
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "CLOSE",
+              "to": "closed",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "propose.committed": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "PROPOSE_TOOL_CALL",
+        "payload": {
+          "tool": "web_search"
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Recorded step 3: PROPOSE_TOOL_CALL, waiting → proposed.\n\nCase case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "proposed",
+            "terminal": false,
+            "version": 3,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+            "actions": [
+              {
+                "event": "WITHDRAW",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "APPROVE_CALL",
+                "to": "executed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              },
+              {
+                "event": "REJECT_CALL",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "step": {
+            "version": 3,
+            "event": "PROPOSE_TOOL_CALL",
+            "from": "waiting",
+            "to": "proposed",
+            "guardFailed": false,
+            "decisionHash": "0000000000000000000000000000000000000000000000000000000000000007",
+            "resultHash": "0000000000000000000000000000000000000000000000000000000000000006",
+            "effects": []
+          }
+        },
+        "isError": false
+      }
+    },
+    "actions.proposed": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "proposed",
+          "terminal": false,
+          "version": 3,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+          "actions": [
+            {
+              "event": "WITHDRAW",
+              "to": "waiting",
+              "guarded": false
+            }
+          ],
+          "waitingFor": [
+            {
+              "event": "APPROVE_CALL",
+              "to": "executed",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            },
+            {
+              "event": "REJECT_CALL",
+              "to": "waiting",
+              "allowedActors": [
+                "HUMAN"
+              ]
+            }
+          ],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "refused.UNAUTHORIZED": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "APPROVE_CALL"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "UNAUTHORIZED: Refused: actor type AI may not do APPROVE_CALL here. Nothing was recorded.\n\nCase case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "UNAUTHORIZED",
+          "message": "Refused: actor type AI may not do APPROVE_CALL here. Nothing was recorded.",
+          "details": {
+            "code": "UNAUTHORIZED",
+            "state": "proposed",
+            "key": "APPROVE_CALL",
+            "actor": "AI"
+          },
+          "current": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "proposed",
+            "terminal": false,
+            "version": 3,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+            "actions": [
+              {
+                "event": "WITHDRAW",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "APPROVE_CALL",
+                "to": "executed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              },
+              {
+                "event": "REJECT_CALL",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "refused.NO_TRANSITION": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "REPORT_RESULT"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "NO_TRANSITION: Refused: there is no REPORT_RESULT from state proposed. List the actions to see what is possible.\n\nCase case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "NO_TRANSITION",
+          "message": "Refused: there is no REPORT_RESULT from state proposed. List the actions to see what is possible.",
+          "details": {
+            "code": "NO_TRANSITION",
+            "state": "proposed",
+            "key": "REPORT_RESULT"
+          },
+          "current": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "proposed",
+            "terminal": false,
+            "version": 3,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+            "actions": [
+              {
+                "event": "WITHDRAW",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "APPROVE_CALL",
+                "to": "executed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              },
+              {
+                "event": "REJECT_CALL",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "refused.STALE": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "WITHDRAW",
+        "expect": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "STALE: The case changed since you last read it. Nothing was done. Here is the case as it is now.\n\nCase case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "STALE",
+          "message": "The case changed since you last read it. Nothing was done. Here is the case as it is now.",
+          "current": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "proposed",
+            "terminal": false,
+            "version": 3,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+            "actions": [
+              {
+                "event": "WITHDRAW",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "APPROVE_CALL",
+                "to": "executed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              },
+              {
+                "event": "REJECT_CALL",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "refused.BAD_REQUEST": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "WITHDRAW",
+        "payload": {
+          "amount": 1.5
+        },
+        "expect": "0000000000000000000000000000000000000000000000000000000000000006"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "BAD_REQUEST: Refused by the kernel: BAD_REQUEST.\n\nCase case-000000000001 is in state proposed. expect: 0000000000000000000000000000000000000000000000000000000000000006\nYou may propose: WITHDRAW (→ waiting).\nWaiting for others: APPROVE_CALL by HUMAN, REJECT_CALL by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "BAD_REQUEST",
+          "message": "Refused by the kernel: BAD_REQUEST.",
+          "details": {
+            "status": "BAD_REQUEST",
+            "reason": "floating-point numbers are not permitted at line 1 column 278"
+          },
+          "current": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "proposed",
+            "terminal": false,
+            "version": 3,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+            "actions": [
+              {
+                "event": "WITHDRAW",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "APPROVE_CALL",
+                "to": "executed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              },
+              {
+                "event": "REJECT_CALL",
+                "to": "waiting",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "actions.executed_effect_waiting": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state executed. expect: 0000000000000000000000000000000000000000000000000000000000000008\nYou may propose: REPORT_RESULT (→ waiting).\nEffects waiting for a person to confirm: flag_for_review, call_tool."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "executed",
+          "terminal": false,
+          "version": 4,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+          "actions": [
+            {
+              "event": "REPORT_RESULT",
+              "to": "waiting",
+              "guarded": false
+            }
+          ],
+          "waitingFor": [],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            },
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2",
+              "kind": "call_tool",
+              "payload": {
+                "approved": true
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "case.effect_waiting": {
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state executed. expect: 0000000000000000000000000000000000000000000000000000000000000008\nYou may propose: REPORT_RESULT (→ waiting).\nEffects waiting for a person to confirm: flag_for_review, call_tool.\n\nHistory:\n0. CASE_STARTED by AI:ai:fixture-agent: start → waiting\n1. PROPOSE_TOOL_CALL by AI:ai:fixture-agent: waiting → blocked (conditions failed)\n2. DISMISS by HUMAN:person:reviewer: blocked → waiting\n3. PROPOSE_TOOL_CALL by AI:ai:fixture-agent: waiting → proposed\n4. APPROVE_CALL by HUMAN:person:reviewer: proposed → executed"
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "executed",
+            "terminal": false,
+            "version": 4,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+            "actions": [
+              {
+                "event": "REPORT_RESULT",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              },
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2",
+                "kind": "call_tool",
+                "payload": {
+                  "approved": true
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "steps": [
+            {
+              "version": 0,
+              "event": "CASE_STARTED",
+              "actor": "AI:ai:fixture-agent",
+              "from": null,
+              "to": "waiting",
+              "guardFailed": false,
+              "at": 1700000000000,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000001",
+              "traceparent": "00-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3-b7ad6b7169203331-01"
+            },
+            {
+              "version": 1,
+              "event": "PROPOSE_TOOL_CALL",
+              "actor": "AI:ai:fixture-agent",
+              "from": "waiting",
+              "to": "blocked",
+              "guardFailed": true,
+              "at": 1700000000001,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000003"
+            },
+            {
+              "version": 2,
+              "event": "DISMISS",
+              "actor": "HUMAN:person:reviewer",
+              "from": "blocked",
+              "to": "waiting",
+              "guardFailed": false,
+              "at": 1700000000002,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000005"
+            },
+            {
+              "version": 3,
+              "event": "PROPOSE_TOOL_CALL",
+              "actor": "AI:ai:fixture-agent",
+              "from": "waiting",
+              "to": "proposed",
+              "guardFailed": false,
+              "at": 1700000000003,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000006"
+            },
+            {
+              "version": 4,
+              "event": "APPROVE_CALL",
+              "actor": "HUMAN:person:reviewer",
+              "from": "proposed",
+              "to": "executed",
+              "guardFailed": false,
+              "at": 1700000000004,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000008"
+            }
+          ],
+          "effects": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              },
+              "status": "AWAIT_CONFIRMATION"
+            },
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2",
+              "kind": "call_tool",
+              "payload": {
+                "approved": true
+              },
+              "status": "AWAIT_CONFIRMATION"
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    "actions.executed_effect_confirmed": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state executed. expect: 0000000000000000000000000000000000000000000000000000000000000008\nYou may propose: REPORT_RESULT (→ waiting).\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "executed",
+          "terminal": false,
+          "version": 4,
+          "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+          "actions": [
+            {
+              "event": "REPORT_RESULT",
+              "to": "waiting",
+              "guarded": false
+            }
+          ],
+          "waitingFor": [],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "case.effect_confirmed": {
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state executed. expect: 0000000000000000000000000000000000000000000000000000000000000008\nYou may propose: REPORT_RESULT (→ waiting).\nEffects waiting for a person to confirm: flag_for_review.\n\nHistory:\n0. CASE_STARTED by AI:ai:fixture-agent: start → waiting\n1. PROPOSE_TOOL_CALL by AI:ai:fixture-agent: waiting → blocked (conditions failed)\n2. DISMISS by HUMAN:person:reviewer: blocked → waiting\n3. PROPOSE_TOOL_CALL by AI:ai:fixture-agent: waiting → proposed\n4. APPROVE_CALL by HUMAN:person:reviewer: proposed → executed"
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "executed",
+            "terminal": false,
+            "version": 4,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+            "actions": [
+              {
+                "event": "REPORT_RESULT",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "steps": [
+            {
+              "version": 0,
+              "event": "CASE_STARTED",
+              "actor": "AI:ai:fixture-agent",
+              "from": null,
+              "to": "waiting",
+              "guardFailed": false,
+              "at": 1700000000000,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000001",
+              "traceparent": "00-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3-b7ad6b7169203331-01"
+            },
+            {
+              "version": 1,
+              "event": "PROPOSE_TOOL_CALL",
+              "actor": "AI:ai:fixture-agent",
+              "from": "waiting",
+              "to": "blocked",
+              "guardFailed": true,
+              "at": 1700000000001,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000003"
+            },
+            {
+              "version": 2,
+              "event": "DISMISS",
+              "actor": "HUMAN:person:reviewer",
+              "from": "blocked",
+              "to": "waiting",
+              "guardFailed": false,
+              "at": 1700000000002,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000005"
+            },
+            {
+              "version": 3,
+              "event": "PROPOSE_TOOL_CALL",
+              "actor": "AI:ai:fixture-agent",
+              "from": "waiting",
+              "to": "proposed",
+              "guardFailed": false,
+              "at": 1700000000003,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000006"
+            },
+            {
+              "version": 4,
+              "event": "APPROVE_CALL",
+              "actor": "HUMAN:person:reviewer",
+              "from": "proposed",
+              "to": "executed",
+              "guardFailed": false,
+              "at": 1700000000004,
+              "resultHash": "0000000000000000000000000000000000000000000000000000000000000008"
+            }
+          ],
+          "effects": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              },
+              "status": "AWAIT_CONFIRMATION"
+            },
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2",
+              "kind": "call_tool",
+              "payload": {
+                "approved": true
+              },
+              "status": "DISPATCHED"
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    "propose.report_result": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "REPORT_RESULT",
+        "payload": {
+          "ok": true
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Recorded step 5: REPORT_RESULT, executed → waiting.\n\nCase case-000000000001 is in state waiting. expect: 0000000000000000000000000000000000000000000000000000000000000009\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "case": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "waiting",
+            "terminal": false,
+            "version": 5,
+            "expect": "0000000000000000000000000000000000000000000000000000000000000009",
+            "actions": [
+              {
+                "event": "PROPOSE_TOOL_CALL",
+                "to": "proposed",
+                "guarded": true,
+                "onGuardFail": "blocked"
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "CLOSE",
+                "to": "closed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "step": {
+            "version": 5,
+            "event": "REPORT_RESULT",
+            "from": "executed",
+            "to": "waiting",
+            "guardFailed": false,
+            "decisionHash": "000000000000000000000000000000000000000000000000000000000000000a",
+            "resultHash": "0000000000000000000000000000000000000000000000000000000000000009",
+            "effects": []
+          }
+        },
+        "isError": false
+      }
+    },
+    "actions.closed": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-000000000001"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000001 is in state closed (ended). expect: 000000000000000000000000000000000000000000000000000000000000000b\nYou have no moves here.\nEffects waiting for a person to confirm: flag_for_review."
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000001/bundle",
+            "name": "case-000000000001 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "caseId": "case-000000000001",
+          "workflow": "example.agent-tool-guardrail@1",
+          "state": "closed",
+          "terminal": true,
+          "version": 6,
+          "expect": "000000000000000000000000000000000000000000000000000000000000000b",
+          "actions": [],
+          "waitingFor": [],
+          "awaitingConfirmation": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+              "kind": "flag_for_review",
+              "payload": {
+                "reason": "policy"
+              }
+            }
+          ],
+          "facts": {
+            "policy:allowlist": "PASS",
+            "policy:budget": "PASS"
+          }
+        },
+        "isError": false
+      }
+    },
+    "refused.SESSION_TERMINAL": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000001",
+        "event": "PROPOSE_TOOL_CALL"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "SESSION_TERMINAL: Refused: the case has ended (state closed).\n\nCase case-000000000001 is in state closed (ended). expect: 000000000000000000000000000000000000000000000000000000000000000b\nYou have no moves here.\nEffects waiting for a person to confirm: flag_for_review."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "SESSION_TERMINAL",
+          "message": "Refused: the case has ended (state closed).",
+          "details": {
+            "code": "SESSION_TERMINAL",
+            "state": "closed"
+          },
+          "current": {
+            "caseId": "case-000000000001",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "closed",
+            "terminal": true,
+            "version": 6,
+            "expect": "000000000000000000000000000000000000000000000000000000000000000b",
+            "actions": [],
+            "waitingFor": [],
+            "awaitingConfirmation": [
+              {
+                "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+                "kind": "flag_for_review",
+                "payload": {
+                  "reason": "policy"
+                }
+              }
+            ],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "refused.UNKNOWN_CASE": {
+      "tool": "mowa_list_actions",
+      "arguments": {
+        "caseId": "case-missing"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "UNKNOWN_CASE: No case 'case-missing'. Start one, or list cases."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "UNKNOWN_CASE",
+          "message": "No case 'case-missing'. Start one, or list cases."
+        },
+        "isError": true
+      }
+    },
+    "case.effect_rejected": {
+      "tool": "mowa_get_case",
+      "arguments": {
+        "caseId": "case-000000000002"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Case case-000000000002 is in state executed. expect: 000000000000000000000000000000000000000000000000000000000000000c\nYou may propose: REPORT_RESULT (→ waiting).\n\nHistory:\n0. CASE_STARTED by AI:ai:fixture-agent: start → waiting\n1. PROPOSE_TOOL_CALL by AI:ai:fixture-agent: waiting → proposed\n2. APPROVE_CALL by HUMAN:person:reviewer: proposed → executed"
+          },
+          {
+            "type": "resource_link",
+            "uri": "mowa://case/case-000000000002/bundle",
+            "name": "case-000000000002 bundle",
+            "description": "Full verification bundle for this case (for people and auditors; large).",
+            "mimeType": "application/json",
+            "annotations": {
+              "audience": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "structuredContent": {
+          "case": {
+            "caseId": "case-000000000002",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "executed",
+            "terminal": false,
+            "version": 2,
+            "expect": "000000000000000000000000000000000000000000000000000000000000000c",
+            "actions": [
+              {
+                "event": "REPORT_RESULT",
+                "to": "waiting",
+                "guarded": false
+              }
+            ],
+            "waitingFor": [],
+            "awaitingConfirmation": [],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "PASS"
+            }
+          },
+          "steps": [
+            {
+              "version": 0,
+              "event": "CASE_STARTED",
+              "actor": "AI:ai:fixture-agent",
+              "from": null,
+              "to": "waiting",
+              "guardFailed": false,
+              "at": 1700000000000,
+              "resultHash": "000000000000000000000000000000000000000000000000000000000000000d"
+            },
+            {
+              "version": 1,
+              "event": "PROPOSE_TOOL_CALL",
+              "actor": "AI:ai:fixture-agent",
+              "from": "waiting",
+              "to": "proposed",
+              "guardFailed": false,
+              "at": 1700000000001,
+              "resultHash": "000000000000000000000000000000000000000000000000000000000000000e"
+            },
+            {
+              "version": 2,
+              "event": "APPROVE_CALL",
+              "actor": "HUMAN:person:reviewer",
+              "from": "proposed",
+              "to": "executed",
+              "guardFailed": false,
+              "at": 1700000000002,
+              "resultHash": "000000000000000000000000000000000000000000000000000000000000000c"
+            }
+          ],
+          "effects": [
+            {
+              "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee4",
+              "kind": "call_tool",
+              "payload": {
+                "approved": true
+              },
+              "status": "REJECTED"
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    "refused.INVALID_FACT_STATUS": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000003",
+        "event": "PROPOSE_TOOL_CALL"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "INVALID_FACT_STATUS: Refused: the host's fact 'policy:budget' has a status the flow does not allow. A person must fix the facts.\n\nCase case-000000000003 is in state waiting. expect: 000000000000000000000000000000000000000000000000000000000000000f\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "INVALID_FACT_STATUS",
+          "message": "Refused: the host's fact 'policy:budget' has a status the flow does not allow. A person must fix the facts.",
+          "details": {
+            "code": "INVALID_FACT_STATUS",
+            "fact": "policy:budget",
+            "status": "MAYBE"
+          },
+          "current": {
+            "caseId": "case-000000000003",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "waiting",
+            "terminal": false,
+            "version": 0,
+            "expect": "000000000000000000000000000000000000000000000000000000000000000f",
+            "actions": [
+              {
+                "event": "PROPOSE_TOOL_CALL",
+                "to": "proposed",
+                "guarded": true,
+                "onGuardFail": "blocked"
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "CLOSE",
+                "to": "closed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [],
+            "facts": {
+              "policy:allowlist": "PASS",
+              "policy:budget": "MAYBE"
+            }
+          }
+        },
+        "isError": true
+      }
+    },
+    "refused.HOST_FACTS_INVALID": {
+      "tool": "mowa_propose",
+      "arguments": {
+        "caseId": "case-000000000003",
+        "event": "PROPOSE_TOOL_CALL"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "HOST_FACTS_INVALID: Facts file /tmp/host/facts.json must hold a JSON object.\n\nCase case-000000000003 is in state waiting. expect: 000000000000000000000000000000000000000000000000000000000000000f\nYou may propose: PROPOSE_TOOL_CALL (→ proposed).\nWaiting for others: CLOSE by HUMAN."
+          }
+        ],
+        "structuredContent": {
+          "ok": false,
+          "code": "HOST_FACTS_INVALID",
+          "message": "Facts file /tmp/host/facts.json must hold a JSON object.",
+          "current": {
+            "caseId": "case-000000000003",
+            "workflow": "example.agent-tool-guardrail@1",
+            "state": "waiting",
+            "terminal": false,
+            "version": 0,
+            "expect": "000000000000000000000000000000000000000000000000000000000000000f",
+            "actions": [
+              {
+                "event": "PROPOSE_TOOL_CALL",
+                "to": "proposed",
+                "guarded": true,
+                "onGuardFail": "blocked"
+              }
+            ],
+            "waitingFor": [
+              {
+                "event": "CLOSE",
+                "to": "closed",
+                "allowedActors": [
+                  "HUMAN"
+                ]
+              }
+            ],
+            "awaitingConfirmation": [],
+            "facts": {}
+          }
+        },
+        "isError": true
+      }
+    },
+    "cases": {
+      "tool": "mowa_list_cases",
+      "arguments": {
+        "limit": 3
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "3 case(s)."
+          }
+        ],
+        "structuredContent": {
+          "cases": [
+            {
+              "caseId": "case-000000000003",
+              "workflow": "example.agent-tool-guardrail@1",
+              "state": "waiting",
+              "version": 0
+            },
+            {
+              "caseId": "case-000000000002",
+              "workflow": "example.agent-tool-guardrail@1",
+              "state": "executed",
+              "version": 2
+            },
+            {
+              "caseId": "case-000000000001",
+              "workflow": "example.agent-tool-guardrail@1",
+              "state": "closed",
+              "version": 6
+            }
+          ]
+        },
+        "isError": false
+      }
+    }
+  }
+}

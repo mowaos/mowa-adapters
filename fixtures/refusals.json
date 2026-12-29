@@ -1,0 +1,174 @@
+{
+  "description": "Refusal code to category (AC-35, AC-36). hostMessageToModel: whether the host's own text may reach the model (AC-61). Adapter codes have no host text, so there it is always false.",
+  "cases": [
+    {
+      "source": "HOST",
+      "code": "BAD_REQUEST",
+      "category": "FIX_CALL",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "UNKNOWN_CASE",
+      "category": "FIX_CALL",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "NO_TRANSITION",
+      "category": "FIX_CALL",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "PAYLOAD_REFUSED",
+      "category": "FIX_CALL",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "STALE",
+      "category": "REREAD",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "UNAUTHORIZED",
+      "category": "NEEDS_PERSON",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "START_UNAUTHORIZED",
+      "category": "NEEDS_PERSON",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "GUARD_NOT_SATISFIED",
+      "category": "NEEDS_PERSON",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "MISSING_REQUIRED_FACT",
+      "category": "NEEDS_FACTS",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "INVALID_FACT_STATUS",
+      "category": "NEEDS_FACTS",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "INVALID_FACT_VALUE",
+      "category": "NEEDS_FACTS",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "HOST_FACTS_INVALID",
+      "category": "NEEDS_FACTS",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "SESSION_TERMINAL",
+      "category": "ENDED",
+      "hostMessageToModel": true
+    },
+    {
+      "source": "HOST",
+      "code": "NO_FLOW",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "HOST_ERROR",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "INTERNAL",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "TIME_REGRESSED",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "SOMETHING_NEW",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "HOST",
+      "code": "",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "INVALID_ARGUMENT",
+      "category": "FIX_CALL",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "INVALID_PAYLOAD",
+      "category": "FIX_CALL",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "STALE",
+      "category": "REREAD",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "HOST_UNAVAILABLE",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "HOST_INCONSISTENT",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "UNAUTHENTICATED",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "FORBIDDEN",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    },
+    {
+      "source": "ADAPTER",
+      "code": "INCOMPATIBLE_HOST",
+      "category": "OPERATOR",
+      "hostMessageToModel": false
+    }
+  ],
+  "hostFailures": {
+    "description": "On a write, these host codes do not prove that nothing was recorded, so the outcome is UNKNOWN (AC-62). On a read they are refusals.",
+    "codes": [
+      "HOST_ERROR",
+      "INTERNAL"
+    ]
+  }
+}

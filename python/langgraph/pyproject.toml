@@ -1,0 +1,32 @@
+[project]
+name = "mowa-langgraph"
+version = "0.1.0"
+description = "MO·WA profile for LangGraph"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Bruce Gardiner (ScrAtcH)" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = ["mowa-adapter-core>=0.1.0,<0.2", "langgraph>=1.3.6,<2", "langchain-core>=1.9.7,<2"]
+
+[project.urls]
+Source = "https://github.com/mowaos/mowa-adapters"
+"MO·WA OS" = "https://github.com/mowaos/mowa-kernel"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mowa_langgraph"]
+
+[tool.uv.sources]
+mowa-adapter-core = { workspace = true }

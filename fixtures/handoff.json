@@ -1,0 +1,115 @@
+{
+  "description": "What framework state may hold about a case (AC-50), and what a paused run gives the application (AC-28). 'view' names a call in host/0.15.0.json.",
+  "cases": [
+    {
+      "name": "a person must approve a move",
+      "view": "actions.proposed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "reference": {
+        "caseId": "case-000000000001",
+        "workflow": "example.agent-tool-guardrail@1",
+        "state": "proposed",
+        "version": 3,
+        "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+        "turn": "WAITING"
+      },
+      "handoff": {
+        "type": "mowa.handoff/1",
+        "caseId": "case-000000000001",
+        "workflow": "example.agent-tool-guardrail@1",
+        "state": "proposed",
+        "version": 3,
+        "expect": "0000000000000000000000000000000000000000000000000000000000000006",
+        "waitingFor": [
+          {
+            "event": "APPROVE_CALL",
+            "allowedActors": [
+              "HUMAN"
+            ]
+          },
+          {
+            "event": "REJECT_CALL",
+            "allowedActors": [
+              "HUMAN"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+            "kind": "flag_for_review"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a person must confirm an effect",
+      "view": "actions.executed_effect_waiting",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "reference": {
+        "caseId": "case-000000000001",
+        "workflow": "example.agent-tool-guardrail@1",
+        "state": "executed",
+        "version": 4,
+        "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+        "turn": "WAITING"
+      },
+      "handoff": {
+        "type": "mowa.handoff/1",
+        "caseId": "case-000000000001",
+        "workflow": "example.agent-tool-guardrail@1",
+        "state": "executed",
+        "version": 4,
+        "expect": "0000000000000000000000000000000000000000000000000000000000000008",
+        "waitingFor": [],
+        "effects": [
+          {
+            "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+            "kind": "flag_for_review"
+          },
+          {
+            "effectId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2",
+            "kind": "call_tool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the case has ended",
+      "view": "actions.closed",
+      "config": {
+        "handoffStates": [
+          "proposed",
+          "blocked"
+        ],
+        "handoffEffects": [
+          "call_tool"
+        ]
+      },
+      "reference": {
+        "caseId": "case-000000000001",
+        "workflow": "example.agent-tool-guardrail@1",
+        "state": "closed",
+        "version": 6,
+        "expect": "000000000000000000000000000000000000000000000000000000000000000b",
+        "turn": "ENDED"
+      }
+    }
+  ]
+}

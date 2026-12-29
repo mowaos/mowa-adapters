@@ -12,7 +12,7 @@ package = false
 members = ["python/core", "python/langgraph"]
 
 [dependency-groups]
-dev = ["langgraph-checkpoint-sqlite>=3.2", "jsonschema==4.*", "mypy==1.*", "opentelemetry-sdk", "pytest==8.*", "pytest-asyncio==1.*", "ruff==0.*", "types-jsonschema"]
+dev = ["langgraph-checkpoint-sqlite>=3.2", "jsonschema==4.*", "mypy==1.*", "opentelemetry-sdk", "pytest>=8,<10", "pytest-asyncio==1.*", "ruff==0.*", "types-jsonschema"]
 
 [tool.ruff]
 line-length = 110

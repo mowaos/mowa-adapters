@@ -7,7 +7,7 @@ core directly to build an adapter for another framework:
 
 ```bash
 pip install mowa-adapter-core
-npm install -g @mowaos/mcp@0.15.2   # a local host, as the command mowa-mcp. Needs Node 22.13 or later
+npm install -g @mowaos/mcp@0.15.3   # a local host, as the command mowa-mcp. Needs Node 22.13 or later
 ```
 
 ```python

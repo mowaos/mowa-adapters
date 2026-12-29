@@ -1,5 +1,5 @@
 {
-  "description": "What framework state may hold about a case (AC-50), and what a paused run gives the application (AC-28). 'view' names a call in host/0.15.2.json.",
+  "description": "What framework state may hold about a case (AC-50), and what a paused run gives the application (AC-28). 'view' names a call in host/0.15.3.json.",
   "cases": [
     {
       "name": "a person must approve a move",

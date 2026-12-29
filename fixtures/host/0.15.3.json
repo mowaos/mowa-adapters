@@ -1,6 +1,6 @@
 {
   "host": "@mowaos/mcp",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "flow": "examples/tool-guardrail.flow.json",
   "tools": [
     {

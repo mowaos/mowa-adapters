@@ -4,7 +4,7 @@ A version is listed only if the whole test suite passed with it.
 
 | | 0.1.0 |
 | --- | --- |
-| Host: `@mowaos/mcp` | 0.15.1, 0.15.2 |
+| Host: `@mowaos/mcp` | 0.15.1, 0.15.2, 0.15.3 |
 | Python | 3.11, 3.12, 3.13 |
 | Node, for a local host | 22.13 or later (the host's own requirement) |
 | `mcp` | 2.4.1 |
@@ -15,7 +15,9 @@ A version is listed only if the whole test suite passed with it.
 | `opentelemetry-api` | 1.28.0, 1.46.2 |
 
 - **Host 0.15.0** passes the same tests except one: two proposals that reach a case at the same moment can both be
-  recorded. The client prevents that within one process. Use 0.15.2.
+  recorded. The client prevents that within one process.
+- **Use host 0.15.3.** Up to 0.15.2, a storage failure just after a step is recorded can stop the local host. The client
+  then reports the write as `COMMITTED` or `UNKNOWN`, and never sends it again.
 - **Another host version:** the client refuses a host whose tools don't fit (`INCOMPATIBLE_HOST`). A new minor version
   of the host is supported once the suite passes on it.
 - **`mcp` stays below 2.5,** because the client uses a part of the SDK that may change in a minor release.

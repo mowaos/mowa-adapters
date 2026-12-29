@@ -48,7 +48,8 @@ if [ "${1:-}" = "--release" ]; then
   mapfile -t commits < <(git rev-list --all)
   paths=("${commits[@]}" --)
   scan "the history" "$ours" git grep
-  if git log --all --format='%ae%n%ce' | grep -v '@users\.noreply\.github\.com$'; then err "author email in the history"; fi
+  # GitHub commits merges made on its website as noreply@github.com.
+  if git log --all --format='%ae%n%ce' | grep -vE '(@users\.noreply\.github\.com|^noreply@github\.com)$'; then err "author email in the history"; fi
   # A sign-off may name a GitHub noreply address, and no other.
   signoff='^Signed-off-by: [^<>]+ <[^<> ]+@users\.noreply\.github\.com>$'
   git log --all --format='%an %cn%n%B' | grep -vE "$signoff" > "$found.log"

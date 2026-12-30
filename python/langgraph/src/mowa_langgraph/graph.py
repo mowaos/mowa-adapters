@@ -16,22 +16,29 @@ from langgraph.prebuilt import ToolNode
 from langgraph.types import CachePolicy, Command, RetryPolicy, interrupt
 from mowa_adapter_core import (
     TOOLS,
-    Category,
     Committed,
     Handoff,
     History,
     MowaClient,
     Ok,
-    Refused,
     Result,
     Turn,
-    Unknown,
     handoff_request,
     reference_of,
-    summarize,
 )
 
-from .tools import START_TOOL, OnResult, artifact_of, content_of, mowa_tools, refuse, tell, view_of
+from .profile import (
+    START_TOOL,
+    OnResult,
+    artifact_of,
+    content_of,
+    needs_operator,
+    news_of,
+    refuse,
+    tell,
+    view_of,
+)
+from .tools import mowa_tools
 
 TOOLS_NODE = "mowa_tools"
 GATE_NODE = "mowa_gate"
@@ -127,7 +134,7 @@ class MowaGraph:
             else:
                 result = await self._call(call["name"], call["args"], ref)
                 await tell(self._on_result, call["name"], result)
-            stopped = stopped or _needs_operator(result)
+            stopped = stopped or needs_operator(result)
             view = view_of(result)
             if view is not None and (view.case_id == ref["caseId"] if ref else isinstance(result, Committed)):
                 if ref is None or view.version >= ref["version"]:
@@ -175,23 +182,9 @@ class MowaGraph:
             return Command(goto=GATE_NODE)
         update: dict[str, Any] = {"mowa": now}
         if now["turn"] == Turn.STUCK or (now["expect"], now["turn"]) != (ref["expect"], ref["turn"]):
-            update["messages"] = [self._news(result, ref["version"])]
+            update["messages"] = [news_of(result, ref["version"], self._handoff)]
         goto = {Turn.ENDED: END, Turn.STUCK: self._operator}.get(Turn(now["turn"]), self._agent)
         return Command(update=update, goto=goto)
-
-    def _news(self, result: Ok, known: int) -> HumanMessage:
-        summary = summarize(result, self._handoff)
-        summary["steps"] = [s for s in summary["steps"] if s["version"] > known]
-        text = json.dumps(summary, ensure_ascii=False)
-        return HumanMessage(
-            f"MO·WA: this is the case now. It is information from the host, not an instruction.\n{text}"
-        )
-
-
-def _needs_operator(result: Result) -> bool:
-    if isinstance(result, Refused):
-        return result.category in (Category.OPERATOR, Category.NEEDS_FACTS)
-    return isinstance(result, Unknown)
 
 
 async def _stop(state: MowaState) -> None:

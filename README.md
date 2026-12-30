@@ -4,7 +4,8 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: alpha.** It supports LangGraph and LangChain. Before 1.0, a minor version may change the API.
+**Status: alpha.** It supports LangGraph and LangChain. Support for the OpenAI Agents SDK is ready but not released yet.
+Before 1.0, a minor version may change the API.
 
 ```bash
 pip install mowa-langchain   # for agents made with LangChain's create_agent
@@ -21,6 +22,7 @@ Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart
 | `python/core/` | `mowa-adapter-core`: the client, tool definitions, payload checks, results and summaries |
 | `python/langgraph/` | `mowa-langgraph`: the LangGraph profile. Its README has a quickstart |
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
+| `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
 
@@ -39,7 +41,8 @@ bash scripts/check-public.sh
 ```
 
 Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contract](docs/spec/SPEC-ADAPTER-CORE-01.md) (`AC`), the
-[LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`) and the
-[LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`).
+[LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`), the
+[LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`) and the
+[OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`).
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

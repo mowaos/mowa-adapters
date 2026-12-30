@@ -4,11 +4,13 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: alpha.** LangGraph is the first framework. Before 1.0, a minor version may change the API.
+**Status: alpha.** It supports LangGraph and LangChain. Before 1.0, a minor version may change the API.
 
 ```bash
 pip install mowa-langgraph
 ```
+
+`mowa-langchain`, for agents made with LangChain's `create_agent`, is not released yet.
 
 Then follow the [quickstart](python/langgraph/README.md#quickstart). It needs a MO·WA host, which you can run locally.
 
@@ -18,6 +20,7 @@ Then follow the [quickstart](python/langgraph/README.md#quickstart). It needs a 
 | `fixtures/` | Language-neutral test cases, and responses captured from a real host |
 | `python/core/` | `mowa-adapter-core`: the client, tool definitions, payload checks, results and summaries |
 | `python/langgraph/` | `mowa-langgraph`: the LangGraph profile. Its README has a quickstart |
+| `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
 
@@ -35,7 +38,8 @@ node tests/host/capture.mjs --check   # the real host still answers as captured
 bash scripts/check-public.sh
 ```
 
-Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contract](docs/spec/SPEC-ADAPTER-CORE-01.md) and the
-[LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md).
+Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contract](docs/spec/SPEC-ADAPTER-CORE-01.md) (`AC`), the
+[LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`) and the
+[LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`).
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

@@ -2,17 +2,20 @@
 
 A version is listed only if the whole test suite passed with it.
 
-| | 0.1.0 |
-| --- | --- |
-| Host: `@mowaos/mcp` | 0.15.1, 0.15.2, 0.15.3 |
-| Python | 3.11, 3.12, 3.13 |
-| Node, for a local host | 22.13 or later (the host's own requirement) |
-| `mcp` | 2.4.1 |
-| `langgraph` | 1.3.6 |
-| `langchain-core` | 1.9.7, 1.9.8 |
-| `pydantic` | 2.12.0, 2.14.4 |
-| `httpx2` | 2.10.0, 2.18.3, 2.18.4 |
-| `opentelemetry-api` | 1.28.0, 1.46.2 |
+The second column is for the unreleased `mowa-langgraph` 0.2.0 and `mowa-langchain` 0.1.0.
+
+| | 0.1.0 | Unreleased |
+| --- | --- | --- |
+| Host: `@mowaos/mcp` | 0.15.1, 0.15.2, 0.15.3 | 0.15.3 |
+| Python | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |
+| Node, for a local host | 22.13 or later (the host's own requirement) | the same |
+| `mcp` | 2.4.1 | 2.4.1 |
+| `langgraph` | 1.3.6 | 1.3.6 |
+| `langchain`, for `mowa-langchain` | | 1.7.1 |
+| `langchain-core` | 1.9.7, 1.9.8 | 1.9.7 |
+| `pydantic` | 2.12.0, 2.14.4 | 2.12.0, 2.14.4 |
+| `httpx2` | 2.10.0, 2.18.3, 2.18.4 | 2.10.0, 2.18.3 |
+| `opentelemetry-api` | 1.28.0, 1.46.2 | 1.28.0, 1.46.2 |
 
 - **Host 0.15.0** passes the same tests except one: two proposals that reach a case at the same moment can both be
   recorded. The client prevents that within one process.
@@ -21,4 +24,5 @@ A version is listed only if the whole test suite passed with it.
 - **Another host version:** the client refuses a host whose tools don't fit (`INCOMPATIBLE_HOST`). A new minor version
   of the host is supported once the suite passes on it.
 - **`mcp` stays below 2.5,** because the client uses a part of the SDK that may change in a minor release.
+- **`langchain` stays below 1.8,** because its middleware interface is still changing.
 - **Not tested:** a live model, LangSmith, and remote hosts over TLS.

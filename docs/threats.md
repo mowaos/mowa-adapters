@@ -1,7 +1,7 @@
 # Threat notes
 
 What the adapters protect against, what they leave to the host, and what remains for your application to do.
-They describe `mowa-adapter-core` and `mowa-langgraph` 0.1.
+They describe `mowa-adapter-core` 0.1, `mowa-langgraph` 0.1 and 0.2, and `mowa-langchain` 0.1.
 
 ## Who is trusted
 
@@ -23,6 +23,7 @@ A person approves on the host. That path never goes through the adapter.
 | Two proposals made from the same view of a case | One write at a time per case in a process. The second gets `STALE` |
 | The answer to a write is lost, and the write is repeated | It is never sent again. The result is `UNKNOWN`, unless the history proves that it was recorded |
 | A run is resumed with a forged or premature "approved" | The value is ignored. The case is read again |
+| A framework's own "approve" is taken for an approval on the host | In LangChain it only lets the proposal be sent. The case still waits for a person at the host |
 | An action runs without approval | `effect_released` is true only when that exact effect was confirmed on the host. If the host cannot be asked, it is false |
 | A checkpoint is replayed, or a run crashes halfway | The original `expect` is sent, so the host refuses the repeat |
 | Facts, effect payloads or details of the host reach the model | The model gets a short summary built from named fields. Host text about failures is replaced |
@@ -51,4 +52,4 @@ A person approves on the host. That path never goes through the adapter.
 - On a local host, the agent's name is a label that your application chooses, not proof of identity.
 - If a run crashes just after the **agent** started a case, running it again can start a second one. Let the application
   start cases, as the quickstart does.
-- The adapters don't limit how often a model proposes. Set a recursion limit in LangGraph.
+- The adapters don't limit how often a model proposes. Set a recursion limit in LangGraph or LangChain.

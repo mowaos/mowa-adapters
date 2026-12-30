@@ -7,12 +7,12 @@ decides, and a person approves.
 **Status: alpha.** It supports LangGraph and LangChain. Before 1.0, a minor version may change the API.
 
 ```bash
-pip install mowa-langgraph
+pip install mowa-langchain   # for agents made with LangChain's create_agent
+pip install mowa-langgraph   # for graphs you build yourself
 ```
 
-`mowa-langchain`, for agents made with LangChain's `create_agent`, is not released yet.
-
-Then follow the [quickstart](python/langgraph/README.md#quickstart). It needs a MO·WA host, which you can run locally.
+Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart) or
+[LangGraph](python/langgraph/README.md#quickstart). Both need a MO·WA host, which you can run locally.
 
 
 | Path | Contents |

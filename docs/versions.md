@@ -1,10 +1,8 @@
 # Tested versions
 
-A version is listed only if the whole test suite passed with it.
+A version is listed only if the whole test suite passed with it. All were tested with `mowa-adapter-core` 0.1.0.
 
-The second column is for the unreleased `mowa-langgraph` 0.2.0 and `mowa-langchain` 0.1.0.
-
-| | 0.1.0 | Unreleased |
+| | `mowa-langgraph` 0.1.0 | `mowa-langgraph` 0.2.0, `mowa-langchain` 0.1.0 |
 | --- | --- | --- |
 | Host: `@mowaos/mcp` | 0.15.1, 0.15.2, 0.15.3 | 0.15.3 |
 | Python | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |

@@ -1,14 +1,20 @@
 # Changelog
 
-## Unreleased
+Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
-- `mowa-langchain` 0.1.0, new: one middleware for agents made with LangChain's `create_agent`.
-- `mowa-langgraph` 0.2.0: `mowa_langgraph.profile` makes the building blocks public that other profiles need. Nothing
-  changes for existing users.
+## mowa-langchain 0.1.0 (2026-12-30)
 
-## 0.1.0 (2026-12-29)
+First version: one middleware that lets agents made with LangChain's `create_agent` work on MO·WA cases.
 
-First version of `mowa-adapter-core` and `mowa-langgraph`.
+## mowa-langgraph 0.2.0 (2026-12-30)
+
+- `mowa_langgraph.profile` makes the building blocks public that other profiles need. Nothing changes for existing
+  users.
+- The README recommends host 0.15.3.
+
+## mowa-adapter-core 0.1.0 and mowa-langgraph 0.1.0 (2026-12-29)
+
+First version of both, released with the tag `v0.1.0`.
 
 - Client for MO·WA hosts over stdio and HTTP: strict payload checks, one write at a time per case, and lost writes that
   are reported and never repeated.

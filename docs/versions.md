@@ -1,6 +1,7 @@
 # Tested versions
 
-A version is listed only if the whole test suite passed with it. All were tested with `mowa-adapter-core` 0.1.0.
+A version is listed only if the whole test suite passed with it. All were tested with `mowa-adapter-core` 0.1.0, and
+the newest column also with 0.1.1.
 
 | | `mowa-langgraph` 0.1.0 | `mowa-langgraph` 0.2.0, `mowa-langchain` 0.1.0 |
 | --- | --- | --- |

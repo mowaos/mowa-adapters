@@ -29,7 +29,7 @@
         "properties": {
           "payloadJson": {
             "type": "string",
-            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. It is recorded permanently, so include no secrets. Whole numbers only, and no key twice."
+            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. If you were given no format, choose short field names yourself and keep it brief. Whole numbers only: write a decimal as text, such as \"12.50\". Use each key once: put several values in a list. It is recorded permanently, so include no secrets."
           }
         },
         "required": []
@@ -57,7 +57,7 @@
     {
       "name": "mowa_propose",
       "writes": true,
-      "description": "Propose a move on a case. The workflow's rules and the host's facts decide; you cannot approve, confirm effects or supply facts. A refusal is a decision, not an error to work around. If a person must act, say so and stop.",
+      "description": "Propose a move on a case. Proposing is not doing: never carry out the proposed action yourself before it is approved and released. The workflow's rules and the host's facts decide; you cannot approve, confirm effects or supply facts. If a refusal has the category FIX_CALL, correct the call and send it again. If it is REREAD, look at the case it returns, and propose again only if the move still fits. Any other refusal is a decision, not an error to work around. If a person must act, say so and stop.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -79,7 +79,7 @@
           },
           "payloadJson": {
             "type": "string",
-            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. It is recorded permanently, so include no secrets. Whole numbers only, and no key twice."
+            "description": "Your work, as the text of one JSON object, for example {\"tool\":\"web_search\"}. If you were given no format, choose short field names yourself and keep it brief. Whole numbers only: write a decimal as text, such as \"12.50\". Use each key once: put several values in a list. It is recorded permanently, so include no secrets."
           }
         },
         "required": [

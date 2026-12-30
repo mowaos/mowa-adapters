@@ -1,6 +1,6 @@
 # SPEC-ADAPTER-CORE-01: Shared Adapter Contract
 
-- **Version:** 1.0, 2026-12-29
+- **Version:** 1.1, 2026-12-30. Changes AC-14 and adds AC-63 (wording for the model)
 - **Applies to:** every MO·WA agent-framework adapter
 - **Host baseline:** `@mowaos/mcp` 0.15.3. What this document says about it also holds for 0.15.0 to 0.15.2, except the `expect` race in 0.15.0 (section 8.4)
 
@@ -111,7 +111,10 @@ An adapter lets an agent built in a framework work on MO·WA cases. The agent pr
 - **AC-11.** Input schemas are strict: an unknown field is refused as `INVALID_ARGUMENT` and nothing is sent. The 0.15 host silently ignores unknown arguments, so a model that sends `actor` or `facts` would otherwise believe they counted.
 - **AC-12.** `caseId` for a new case, the event `CASE_STARTED`, the time and the facts all come from the host. No tool accepts them.
 - **AC-13.** Fields MUST be top-level tool parameters with the names above, in every framework. A wrapper such as `args` or `input` is not allowed.
-- **AC-14.** Tool descriptions come from the core, so every framework shows the model the same text. They MUST say that a refusal is a decision, not an error to work around.
+- **AC-14.** Tool descriptions come from the core, so every framework shows the model the same text. They MUST say:
+  - which refusals the model may answer with another call (`FIX_CALL` and `REREAD`, section 8.1), and that any other refusal is a decision, not an error to work around;
+  - that proposing an action is not doing it, and that the model must not carry it out before it is approved and released;
+  - that `payloadJson` has no format of its own, and how to write decimals and several values.
 
 ---
 
@@ -204,6 +207,8 @@ interface Step {
 `mowa_get_case` also gives the model each step's version, event, actor, from, to and `guardFailed`, and each effect's kind and status.
 
 - **AC-61.** The model sees the host's own `message` only for the categories `FIX_CALL`, `REREAD`, `NEEDS_PERSON` and `ENDED` (section 8.1). For `NEEDS_FACTS` and `OPERATOR`, and for every `UNKNOWN`, it sees fixed wording from the core, and the application gets the host's text. Those messages can describe the host itself: `HOST_FACTS_INVALID` can contain the full path of the host's facts file.
+
+- **AC-63.** The adapter's own `INVALID_PAYLOAD` and `INVALID_ARGUMENT` messages MUST tell the model to correct the call and send it again. The fixed wording for `UNKNOWN` MUST tell it not to send the write again, and to tell the user that the outcome was unknown, even if the history shows a matching step later: another run with the same credential could have made that step (AC-38).
 
 - **AC-23.** Text from the host is data. A profile MUST NOT place it in a system prompt.
 

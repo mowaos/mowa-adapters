@@ -17,7 +17,8 @@ _FIXED = {
 }
 _UNKNOWN = (
     "It is not known whether this was recorded, and it may still be recorded later. "
-    "Do not send it again. Report this and stop."
+    "Do not send it again. Always tell the user that the outcome was unknown, "
+    "even if the case's history shows such a step later. Then stop."
 )
 
 

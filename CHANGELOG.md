@@ -2,7 +2,7 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
-## mowa-adapter-core 0.1.1 (not released)
+## mowa-adapter-core 0.1.1 (2026-12-30)
 
 Clearer wording for the model, after a trial with live models. The tools' names and fields, and all outcomes and codes,
 are unchanged.

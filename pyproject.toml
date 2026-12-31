@@ -10,6 +10,7 @@ package = false
 
 [tool.uv.workspace]
 members = ["python/core", "python/langgraph", "python/langchain", "python/openai-agents", "python/pydantic-ai"]
+exclude = ["python/crewai"]  # needs openai 2, so it has its own environment
 
 [dependency-groups]
 dev = ["langgraph-checkpoint-sqlite>=3.2", "jsonschema==4.*", "mypy==1.*", "opentelemetry-sdk", "pytest>=8,<10", "pytest-asyncio==1.*", "ruff==0.*", "types-jsonschema"]
@@ -28,10 +29,11 @@ select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
 [tool.mypy]
 strict = true
 files = ["python/core/src", "python/langgraph/src", "python/langchain/src", "python/openai-agents/src", "python/pydantic-ai/src", "tests"]
+exclude = ["tests/crewai", "tests/support/scripted_crewai.py"]
 mypy_path = ["tests/support"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra --ignore=tests/crewai"
 asyncio_mode = "auto"
 pythonpath = ["tests/support"]

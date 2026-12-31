@@ -29,6 +29,8 @@ A version is listed only if the whole test suite passed with it. The first two c
   the older versions were tested without `mowa-openai-agents`.
 - **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December 2026.
   After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were repeated.
-  With 0.1.0, Flash had problems in 9 of the same 35. Five runs per case find common problems, not rare ones: the host
-  enforces the rules, not the model.
-- **Not tested:** `mowa-openai-agents` with a live model, live models from other makers, LangSmith, and remote hosts over TLS.
+  With 0.1.0, Flash had problems in 9 of the same 35. Those runs used LangChain and LangGraph. With `mowa-openai-agents`
+  0.1.0, both models passed all 24 runs of six cases. Three to six runs per case find common problems, not rare ones: the
+  host enforces the rules, not the model.
+- **Not tested:** live models from other makers, OpenAI's own models included, exporting traces to LangSmith or OpenAI, and
+  remote hosts over TLS.

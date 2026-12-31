@@ -2,8 +2,10 @@
 
 Shared core of the MO·WA agent-framework adapters. Alpha: before 1.0, a minor version may change the API.
 
-For LangGraph, install [mowa-langgraph](https://pypi.org/project/mowa-langgraph/), which includes this package. Use the
-core directly to build an adapter for another framework; `mowa_adapter_core.profile` has building blocks for that:
+To use a framework, install its adapter, which includes this package:
+[mowa-langchain](https://pypi.org/project/mowa-langchain/), [mowa-langgraph](https://pypi.org/project/mowa-langgraph/) or
+[mowa-openai-agents](https://pypi.org/project/mowa-openai-agents/). Use the core directly to build an adapter for another
+framework; `mowa_adapter_core.profile` has building blocks for that:
 
 ```bash
 pip install mowa-adapter-core

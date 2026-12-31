@@ -4,17 +4,18 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: alpha.** It supports LangGraph and LangChain. Support for the OpenAI Agents SDK is ready but not released yet.
-Before 1.0, a minor version may change the API.
+**Status: alpha.** It supports LangChain, LangGraph and the OpenAI Agents SDK. Before 1.0, a minor version may change the
+API.
 
 ```bash
-pip install mowa-langchain   # for agents made with LangChain's create_agent
-pip install mowa-langgraph   # for graphs you build yourself
+pip install mowa-langchain       # for agents made with LangChain's create_agent
+pip install mowa-langgraph       # for LangGraph graphs you build yourself
+pip install mowa-openai-agents   # for agents made with the OpenAI Agents SDK
 ```
 
-Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart) or
-[LangGraph](python/langgraph/README.md#quickstart). Both need a MO·WA host, which you can run locally.
-
+Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart),
+[LangGraph](python/langgraph/README.md#quickstart) or the
+[OpenAI Agents SDK](python/openai-agents/README.md#quickstart). All need a MO·WA host, which you can run locally.
 
 | Path | Contents |
 | --- | --- |

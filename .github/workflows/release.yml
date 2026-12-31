@@ -27,6 +27,7 @@ jobs:
             mowa-langgraph) short=langgraph ;;
             mowa-langchain) short=langchain ;;
             mowa-openai-agents) short=openai-agents ;;
+            mowa-pydantic-ai) short=pydantic-ai ;;
             *) echo "There is no package '$package'."; exit 1 ;;
           esac
           grep -qxF "name = \"$package\"" "python/$short/pyproject.toml"

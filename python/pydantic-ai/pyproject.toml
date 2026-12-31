@@ -1,0 +1,36 @@
+[project]
+name = "mowa-pydantic-ai"
+version = "0.1.0"
+description = "MO·WA profile for Pydantic AI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Bruce Gardiner (ScrAtcH)" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mowa-adapter-core>=0.2.0,<0.3",
+  # Its version policy: no intentional breaking changes in a minor release. A weekly run tests the newest one.
+  "pydantic-ai-slim>=2.85.0,<3",
+]
+
+[project.urls]
+Source = "https://github.com/mowaos/mowa-adapters"
+"MO·WA OS" = "https://github.com/mowaos/mowa-kernel"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mowa_pydantic_ai"]
+
+[tool.uv.sources]
+mowa-adapter-core = { workspace = true }

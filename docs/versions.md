@@ -27,6 +27,9 @@ A version is listed only if the whole test suite passed with it. The first two c
 - **`langchain` stays below 1.8,** because its middleware interface is still changing.
 - **`openai-agents` stays below 0.31,** because the SDK changes quickly. It needs `pydantic` 2.12.2 and `httpx2` 2.12.0, so
   the older versions were tested without `mowa-openai-agents`.
+- **`mowa-pydantic-ai` 0.1.0,** not released yet, was tested with `pydantic-ai-slim` 2.85.0 and otherwise the versions in
+  the last column. It accepts every later 2.x, because Pydantic AI promises no intentional breaking changes in minor
+  versions. Its tests also run each week against the newest one. It has not been tried with a live model.
 - **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December 2026.
   After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were repeated.
   With 0.1.0, Flash had problems in 9 of the same 35. Those runs used LangChain and LangGraph. With `mowa-openai-agents`

@@ -24,6 +24,7 @@ Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart
 | `python/langgraph/` | `mowa-langgraph`: the LangGraph profile. Its README has a quickstart |
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
+| `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Not released yet. Its README has a quickstart |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
 
@@ -43,7 +44,8 @@ bash scripts/check-public.sh
 
 Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contract](docs/spec/SPEC-ADAPTER-CORE-01.md) (`AC`), the
 [LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`), the
-[LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`) and the
-[OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`).
+[LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`), the
+[OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`) and the
+[Pydantic AI profile](docs/spec/SPEC-ADAPTER-PYDANTIC-AI-01.md) (`PA`).
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

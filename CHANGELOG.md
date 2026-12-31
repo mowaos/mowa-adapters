@@ -2,6 +2,16 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
+## mowa-adapter-core 0.1.1 (2026-12-30)
+
+Clearer wording for the model, after a trial with live models. The tools' names and fields, and all outcomes and codes,
+are unchanged.
+
+- `mowa_propose` says which refusals the model can correct and which are final, and that proposing is not doing.
+- `payloadJson` says that no format is fixed, and how to write decimals and several values.
+- A refused payload or argument tells the model to correct the call and send it again.
+- After a lost answer, the model is told to say that the outcome was unknown.
+
 ## mowa-langchain 0.1.0 (2026-12-30)
 
 First version: one middleware that lets agents made with LangChain's `create_agent` work on MO·WA cases.

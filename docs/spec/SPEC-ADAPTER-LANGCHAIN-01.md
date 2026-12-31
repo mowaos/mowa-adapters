@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-LANGCHAIN-01: LangChain Profile
 
 - **Version:** 1.0, 2026-12-30
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.0. Its `AC-n` rules apply in full and are not repeated here
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
 - **Related:** [SPEC-ADAPTER-LANGGRAPH-01](SPEC-ADAPTER-LANGGRAPH-01.md) 1.0, for applications that build their own graph
 - **Package:** `mowa-langchain` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)

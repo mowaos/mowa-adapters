@@ -55,7 +55,11 @@ def prepare_arguments(tool: str, arguments: Mapping[str, Any]) -> dict[str, Any]
         try:
             ready["payload"] = parse_payload(ready.pop("payloadJson"))
         except PayloadError as err:
-            return Refused("INVALID_PAYLOAD", f"{err} Nothing was sent.", "ADAPTER")
+            return Refused(
+                "INVALID_PAYLOAD",
+                f"{err} Nothing was sent. Correct payloadJson and call the tool again.",
+                "ADAPTER",
+            )
     return ready
 
 
@@ -75,4 +79,8 @@ def _problem(value: object, rule: Mapping[str, Any]) -> str | None:
 
 
 def _invalid(why: str) -> Refused:
-    return Refused("INVALID_ARGUMENT", f"Invalid call: {why}. Nothing was sent.", "ADAPTER")
+    return Refused(
+        "INVALID_ARGUMENT",
+        f"Invalid call: {why}. Nothing was sent. Correct the call and send it again.",
+        "ADAPTER",
+    )

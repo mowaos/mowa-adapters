@@ -12,6 +12,7 @@ import pytest
 from mowa_adapter_core import (
     TOOLS,
     CaseView,
+    Category,
     Committed,
     Handoff,
     History,
@@ -177,6 +178,27 @@ def test_arguments(case: dict[str, Any]) -> None:
     else:
         assert isinstance(ready, Refused)
         assert (ready.code, ready.source, ready.category) == ("INVALID_ARGUMENT", "ADAPTER", "FIX_CALL")
+        assert ready.message.endswith("Nothing was sent. Correct the call and send it again.")
+
+
+def test_a_refused_payload_tells_the_model_to_correct_it() -> None:
+    refused = prepare_arguments("mowa_start_case", {"payloadJson": '{"tag":"a","tag":"b"}'})
+    assert isinstance(refused, Refused)
+    summary = summarize(refused)
+    assert (summary["code"], summary["category"]) == ("INVALID_PAYLOAD", "FIX_CALL")
+    assert summary["message"].endswith("Nothing was sent. Correct payloadJson and call the tool again.")
+
+
+def test_the_proposal_text_names_exactly_the_refusals_that_may_be_answered_with_another_call() -> None:
+    named = {c for c in Category if c.value in TOOLS["mowa_propose"].description}
+    assert named == {Category.FIX_CALL, Category.REREAD}
+
+
+def test_the_payload_text_gives_advice_that_the_parser_accepts() -> None:
+    for tool in ("mowa_start_case", "mowa_propose"):
+        text = TOOLS[tool].input_schema["properties"]["payloadJson"]["description"]
+        assert '"12.50"' in text and "list" in text
+    assert parse_payload('{"price":"12.50","tags":["fragile","cold"]}')["tags"] == ["fragile", "cold"]
 
 
 # --- results ---

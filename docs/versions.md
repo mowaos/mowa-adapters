@@ -1,6 +1,7 @@
 # Tested versions
 
-A version is listed only if the whole test suite passed with it. All were tested with `mowa-adapter-core` 0.1.0.
+A version is listed only if the whole test suite passed with it. All were tested with `mowa-adapter-core` 0.1.0, and
+the newest column also with 0.1.1.
 
 | | `mowa-langgraph` 0.1.0 | `mowa-langgraph` 0.2.0, `mowa-langchain` 0.1.0 |
 | --- | --- | --- |
@@ -23,4 +24,8 @@ A version is listed only if the whole test suite passed with it. All were tested
   of the host is supported once the suite passes on it.
 - **`mcp` stays below 2.5,** because the client uses a part of the SDK that may change in a minor release.
 - **`langchain` stays below 1.8,** because its middleware interface is still changing.
-- **Not tested:** a live model, LangSmith, and remote hosts over TLS.
+- **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December 2026.
+  After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were repeated.
+  With 0.1.0, Flash had problems in 9 of the same 35. Five runs per case find common problems, not rare ones: the host
+  enforces the rules, not the model.
+- **Not tested:** live models from other makers, LangSmith, and remote hosts over TLS.

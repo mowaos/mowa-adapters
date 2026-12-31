@@ -26,6 +26,7 @@ from mowa_adapter_core import (
     handoff_request,
     reference_of,
 )
+from mowa_adapter_core.profile import MowaOperatorError, MowaRef
 
 from .profile import (
     START_TOOL,
@@ -54,22 +55,9 @@ _ONCE: dict[str, Any] = {
 }
 
 
-class MowaRef(TypedDict):
-    caseId: str
-    workflow: str
-    state: str
-    version: int
-    expect: str
-    turn: str
-
-
 class MowaState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     mowa: NotRequired[MowaRef | None]
-
-
-class MowaOperatorError(Exception):
-    """The run needs an operator, and the graph has no operator node. Holds only what the model saw."""
 
 
 class MowaGraph:

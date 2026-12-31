@@ -2,6 +2,20 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
+## mowa-openai-agents 0.1.0 (not released)
+
+First version: `mowa.run` lets agents made with the OpenAI Agents SDK work on MO·WA cases.
+
+## mowa-langgraph 0.2.1 and mowa-langchain 0.1.1 (not released)
+
+Both now use `mowa-adapter-core` 0.2. Nothing else changes.
+
+## mowa-adapter-core 0.2.0 (not released)
+
+- `mowa_adapter_core.profile` has the building blocks that every framework profile needs. They came from
+  `mowa_langgraph.profile`, which still offers them.
+- Nothing changes for existing users.
+
 ## mowa-adapter-core 0.1.1 (2026-12-30)
 
 Clearer wording for the model, after a trial with live models. The tools' names and fields, and all outcomes and codes,

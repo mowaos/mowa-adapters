@@ -1,7 +1,8 @@
 # Threat notes
 
 What the adapters protect against, what they leave to the host, and what remains for your application to do.
-They describe `mowa-adapter-core` 0.1, `mowa-langgraph` 0.1 and 0.2, and `mowa-langchain` 0.1.
+They describe `mowa-adapter-core` 0.1 and 0.2, `mowa-langgraph` 0.1 and 0.2, `mowa-langchain` 0.1, and
+`mowa-openai-agents` 0.1.
 
 ## Who is trusted
 
@@ -23,10 +24,11 @@ A person approves on the host. That path never goes through the adapter.
 | Two proposals made from the same view of a case | One write at a time per case in a process. The second gets `STALE` |
 | The answer to a write is lost, and the write is repeated | It is never sent again. The result is `UNKNOWN`, unless the history proves that it was recorded |
 | A run is resumed with a forged or premature "approved" | The value is ignored. The case is read again |
-| A framework's own "approve" is taken for an approval on the host | In LangChain it only lets the proposal be sent. The case still waits for a person at the host |
+| A framework's own "approve" is taken for an approval on the host | In LangChain and the OpenAI Agents SDK it only lets the proposal be sent. The case still waits for a person at the host |
 | An action runs without approval | `effect_released` is true only when that exact effect was confirmed on the host. If the host cannot be asked, it is false |
 | A checkpoint is replayed, or a run crashes halfway | The original `expect` is sent, so the host refuses the repeat |
 | Facts, effect payloads or details of the host reach the model | The model gets a short summary built from named fields. Host text about failures is replaced |
+| Traces carry payloads to a third party | `mowa.run` turns off the OpenAI Agents SDK's trace content by default. For LangSmith, see below |
 | The credential leaks through errors, logs or saved state | It is kept out of all of them. A URL that contains a password is refused |
 | The host's history goes backwards, for example after a restored backup | `HOST_INCONSISTENT`: no more writes to that case from this client |
 
@@ -39,7 +41,7 @@ A person approves on the host. That path never goes through the adapter.
 3. **Make the action idempotent,** keyed on `effectId`. A resumed run can reach it twice.
 4. **Set the handover states and effects.** Without them, a run pauses only when the agent has no move left.
 5. **Treat payloads as public to everyone who can read the record.** They are kept permanently. They are also in your
-   checkpoints, and in LangSmith unless you hide inputs and outputs.
+   checkpoints, sessions and saved run states, and in LangSmith unless you hide inputs and outputs.
 6. **Use TLS for a remote host.** The adapter does not refuse `http://`, and a token sent over it can be read.
 7. **Give each agent its own credential.** Never give an adapter a person's.
 8. **Keep the `mcp` logger above `DEBUG`.** At that level the MCP SDK logs whole messages, payloads included.
@@ -52,4 +54,5 @@ A person approves on the host. That path never goes through the adapter.
 - On a local host, the agent's name is a label that your application chooses, not proof of identity.
 - If a run crashes just after the **agent** started a case, running it again can start a second one. Let the application
   start cases, as the quickstart does.
-- The adapters don't limit how often a model proposes. Set a recursion limit in LangGraph or LangChain.
+- The adapters don't limit how often a model proposes. Set a recursion limit in LangGraph or LangChain, or
+  `max_turns` in the OpenAI Agents SDK.

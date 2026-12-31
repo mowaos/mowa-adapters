@@ -2,7 +2,7 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
-## mowa-crewai 0.1.0 (not released)
+## mowa-crewai 0.1.0 (2026-12-31)
 
 First version: `mowa.run` lets one agent made with CrewAI work on MO·WA cases. Whole crews are refused, and it can't be
 installed together with `mowa-openai-agents`.

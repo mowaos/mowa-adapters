@@ -4,8 +4,9 @@ Shared core of the MO·WA agent-framework adapters. Alpha: before 1.0, a minor v
 
 To use a framework, install its adapter, which includes this package:
 [mowa-langchain](https://pypi.org/project/mowa-langchain/), [mowa-langgraph](https://pypi.org/project/mowa-langgraph/),
-[mowa-openai-agents](https://pypi.org/project/mowa-openai-agents/) or
-[mowa-pydantic-ai](https://pypi.org/project/mowa-pydantic-ai/). Use the core directly to build an adapter for another
+[mowa-openai-agents](https://pypi.org/project/mowa-openai-agents/),
+[mowa-pydantic-ai](https://pypi.org/project/mowa-pydantic-ai/) or
+[mowa-crewai](https://pypi.org/project/mowa-crewai/). Use the core directly to build an adapter for another
 framework; `mowa_adapter_core.profile` has building blocks for that:
 
 ```bash

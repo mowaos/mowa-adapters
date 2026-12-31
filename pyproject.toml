@@ -9,7 +9,7 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["python/core", "python/langgraph", "python/langchain", "python/openai-agents", "python/pydantic-ai"]
+members = ["python/core", "python/langgraph", "python/langchain", "python/openai-agents", "python/pydantic-ai", "python/agent-framework"]
 exclude = ["python/crewai"]  # needs openai 2, so it has its own environment
 
 [dependency-groups]
@@ -28,7 +28,7 @@ select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
 
 [tool.mypy]
 strict = true
-files = ["python/core/src", "python/langgraph/src", "python/langchain/src", "python/openai-agents/src", "python/pydantic-ai/src", "tests"]
+files = ["python/core/src", "python/langgraph/src", "python/langchain/src", "python/openai-agents/src", "python/pydantic-ai/src", "python/agent-framework/src", "tests"]
 exclude = ["tests/crewai", "tests/support/scripted_crewai.py"]
 mypy_path = ["tests/support"]
 

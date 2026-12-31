@@ -23,19 +23,7 @@ from mowa_adapter_core import (
     summarize,
 )
 from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-
-SPANS = InMemorySpanExporter()
-
-
-@pytest.fixture(autouse=True, scope="session")
-def tracing() -> None:
-    """Tracing is on in every test, because the SDK then adds a trace of its own to each request."""
-    provider = TracerProvider()
-    provider.add_span_processor(SimpleSpanProcessor(SPANS))
-    trace.set_tracer_provider(provider)
+from spans import SPANS  # tracing is on in every test, because the SDK then adds a trace to each request
 
 
 async def start(mowa: MowaClient, payload: str = "{}") -> CaseView:

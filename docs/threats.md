@@ -2,7 +2,7 @@
 
 What the adapters protect against, what they leave to the host, and what remains for your application to do.
 They describe `mowa-adapter-core` 0.1 and 0.2, `mowa-langgraph` 0.1 and 0.2, `mowa-langchain` 0.1,
-`mowa-openai-agents` 0.1, `mowa-pydantic-ai` 0.1 and `mowa-crewai` 0.1.
+`mowa-openai-agents` 0.1, `mowa-pydantic-ai` 0.1, `mowa-crewai` 0.1 and `mowa-agent-framework` 0.1.
 
 ## Who is trusted
 
@@ -24,12 +24,12 @@ A person approves on the host. That path never goes through the adapter.
 | Two proposals made from the same view of a case | One write at a time per case in a process. The second gets `STALE` |
 | The answer to a write is lost, and the write is repeated | It is never sent again. The result is `UNKNOWN`, unless the history proves that it was recorded |
 | A run is resumed with a forged or premature "approved" | The value is ignored. The case is read again |
-| A framework's own "approve" is taken for an approval on the host | In LangChain, the OpenAI Agents SDK and Pydantic AI it only lets the proposal be sent. The case still waits for a person at the host. CrewAI's `human_input` asks only after the step was recorded |
+| A framework's own "approve" is taken for an approval on the host | In LangChain, the OpenAI Agents SDK, Pydantic AI and Agent Framework it only lets the proposal be sent. The case still waits for a person at the host. CrewAI's `human_input` asks only after the step was recorded |
 | An action runs without approval | `effect_released` is true only when that exact effect was confirmed on the host. If the host cannot be asked, it is false |
 | A checkpoint is replayed, or a run crashes halfway | The original `expect` is sent, so the host refuses the repeat |
 | A framework goes on after a time limit or a cancellation, and writes again | CrewAI does this. `mowa.run` closes the run first: its tools then refuse every call, and its check stops the next model call |
 | Facts, effect payloads or details of the host reach the model | The model gets a short summary built from named fields. Host text about failures is replaced |
-| Traces carry payloads to a third party | `mowa.run` turns off the OpenAI Agents SDK's trace content by default, and refuses to start a Pydantic AI run whose content is traced, or a CrewAI run while CrewAI's tracing is on. For LangSmith, see below |
+| Traces carry payloads to a third party | `mowa.run` turns off the OpenAI Agents SDK's trace content by default, and refuses to start a Pydantic AI or Agent Framework run whose content is traced, or a CrewAI run while CrewAI's tracing is on. For LangSmith, see below |
 | The credential leaks through errors, logs or saved state | It is kept out of all of them. A URL that contains a password is refused |
 | The host's history goes backwards, for example after a restored backup | `HOST_INCONSISTENT`: no more writes to that case from this client |
 
@@ -56,4 +56,5 @@ A person approves on the host. That path never goes through the adapter.
 - If a run crashes just after the **agent** started a case, running it again can start a second one. Let the application
   start cases, as the quickstart does.
 - The adapters don't limit how often a model proposes. Set a recursion limit in LangGraph or LangChain, or
-  `max_turns` in the OpenAI Agents SDK, `usage_limits` in Pydantic AI, or `max_iter` in CrewAI.
+  `max_turns` in the OpenAI Agents SDK, `usage_limits` in Pydantic AI, `max_iter` in CrewAI, or `max_iterations` in Agent
+  Framework's `function_invocation_configuration`.

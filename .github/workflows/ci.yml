@@ -57,6 +57,9 @@ jobs:
       - run: pipx install uv==0.13.13
       - run: uv sync --all-packages --resolution lowest-direct --python 3.11
       - run: uv run --no-sync pytest
+      # Agent Framework needs opentelemetry-api 1.39 or later. The other packages also accept 1.28.
+      - run: uv pip install opentelemetry-api==1.28.0 opentelemetry-sdk==1.28.0
+      - run: uv run --no-sync pytest --ignore=tests/agent_framework
   host:
     runs-on: ubuntu-latest
     steps:

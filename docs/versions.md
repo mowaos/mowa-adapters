@@ -35,6 +35,9 @@ it has an environment of its own.
   1.15.56 and 1.16, because it changes quickly. The tests also run each week against the newest version.
 - **`pydantic-ai-slim` may be any 2.x from 2.85,** because Pydantic AI promises no intentional breaking changes in minor
   versions. The tests of `mowa-pydantic-ai` also run each week against the newest one.
+- **`mowa-agent-framework` 0.1.0** was tested with `agent-framework-core` 1.29.0, `mowa-adapter-core` 0.2.0 and host
+  0.15.3 on Python 3.11, 3.12 and 3.13. `agent-framework-core` may be any 1.x from 1.29. The tests also run each week
+  against the newest one. It needs `opentelemetry-api` 1.39 or later. It has not been tried with a live model yet.
 - **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December
   2026. After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were
   repeated. With 0.1.0, Flash had problems in 9 of the same 35. Those runs used LangChain and LangGraph. With

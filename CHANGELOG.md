@@ -2,6 +2,11 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
+## mowa-agent-framework 0.1.0
+
+First version: `mowa.run` lets agents made with Microsoft Agent Framework work on MO·WA cases, also in a step of a
+workflow.
+
 ## mowa-crewai 0.1.0 (2026-12-31)
 
 First version: `mowa.run` lets one agent made with CrewAI work on MO·WA cases. Whole crews are refused, and it can't be

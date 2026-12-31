@@ -1,0 +1,23 @@
+# mowa-pydantic-ai accepts every Pydantic AI 2.x from 2.85, which has a new minor version every few days.
+# So its tests also run each week against the newest one.
+name: Newest dependencies
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pydantic-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --prefix tests/host --ignore-scripts
+      - run: pipx install uv==0.13.13
+      - run: uv sync --all-packages --locked
+      - run: uv pip install --upgrade "pydantic-ai-slim<3"
+      - run: uv pip show pydantic-ai-slim
+      - run: uv run --no-sync pytest tests/pydantic_ai

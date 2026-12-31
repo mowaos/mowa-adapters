@@ -9,7 +9,7 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["python/core", "python/langgraph", "python/langchain", "python/openai-agents"]
+members = ["python/core", "python/langgraph", "python/langchain", "python/openai-agents", "python/pydantic-ai"]
 
 [dependency-groups]
 dev = ["langgraph-checkpoint-sqlite>=3.2", "jsonschema==4.*", "mypy==1.*", "opentelemetry-sdk", "pytest>=8,<10", "pytest-asyncio==1.*", "ruff==0.*", "types-jsonschema"]
@@ -27,7 +27,7 @@ select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
 
 [tool.mypy]
 strict = true
-files = ["python/core/src", "python/langgraph/src", "python/langchain/src", "python/openai-agents/src", "tests"]
+files = ["python/core/src", "python/langgraph/src", "python/langchain/src", "python/openai-agents/src", "python/pydantic-ai/src", "tests"]
 mypy_path = ["tests/support"]
 
 [tool.pytest.ini_options]

@@ -2,6 +2,10 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
+## mowa-pydantic-ai 0.1.0 (not released)
+
+First version: `mowa.run` lets agents made with Pydantic AI work on MO·WA cases.
+
 ## mowa-openai-agents 0.1.0 (2026-12-31)
 
 First version: `mowa.run` lets agents made with the OpenAI Agents SDK work on MO·WA cases.

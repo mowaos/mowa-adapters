@@ -4,18 +4,20 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: alpha.** It supports LangChain, LangGraph and the OpenAI Agents SDK. Before 1.0, a minor version may change the
-API.
+**Status: alpha.** It supports LangChain, LangGraph, the OpenAI Agents SDK and Pydantic AI. Before 1.0, a minor
+version may change the API.
 
 ```bash
 pip install mowa-langchain       # for agents made with LangChain's create_agent
 pip install mowa-langgraph       # for LangGraph graphs you build yourself
 pip install mowa-openai-agents   # for agents made with the OpenAI Agents SDK
+pip install mowa-pydantic-ai     # for agents made with Pydantic AI
 ```
 
 Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart),
-[LangGraph](python/langgraph/README.md#quickstart) or the
-[OpenAI Agents SDK](python/openai-agents/README.md#quickstart). All need a MO·WA host, which you can run locally.
+[LangGraph](python/langgraph/README.md#quickstart), the
+[OpenAI Agents SDK](python/openai-agents/README.md#quickstart) or
+[Pydantic AI](python/pydantic-ai/README.md#quickstart). All need a MO·WA host, which you can run locally.
 
 | Path | Contents |
 | --- | --- |
@@ -24,7 +26,7 @@ Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart
 | `python/langgraph/` | `mowa-langgraph`: the LangGraph profile. Its README has a quickstart |
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
-| `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Not released yet. Its README has a quickstart |
+| `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Its README has a quickstart |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
 

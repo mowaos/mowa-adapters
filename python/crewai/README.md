@@ -134,6 +134,11 @@ If a flow step can pause, let it return the outcome, and resume with `mowa.run`,
 - **Problems that need an operator** (a lost write, broken facts, an unknown refusal, a case that is stuck) raise
   `MowaOperatorError`. Its `outcome` has the reference and history to go on with. Running again counts as the operator's
   decision to continue, and never repeats a write.
+- **Gemini without a gateway:** give the model's version, for example `gemini/gemini-3.8-flash`. CrewAI reads from the
+  number whether a model has tools, so `gemini-flash-latest` is refused. It also needs
+  `pip install "crewai[google-genai]"`.
+- **With `response_format`,** CrewAI calls the model once more if the final answer is not in that form. If that fails too,
+  it tries again on the event loop, and nothing else in your program runs until it is done.
 - **When the case has ended,** the model still gives a final answer, without the tools that write.
 - **The history holds the whole conversation,** including `payloadJson`. If the agent has `memory`, CrewAI can also store
   its answers there.

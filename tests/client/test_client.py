@@ -400,3 +400,11 @@ async def test_t14_secrets_stay_out_of_logs_traces_and_summaries(
     assert len(shown) > 5
     for secret in secrets:
         assert not [text for text in shown if secret in text], secret
+
+
+async def test_calls_at_the_same_time_over_http_each_get_their_own_answer(remote: Remote) -> None:
+    async with remote.client() as mowa:
+        ids = [(await start(mowa)).case_id for _ in range(3)] * 4
+        results = await asyncio.gather(*(mowa.call("mowa_get_case", {"caseId": i}) for i in ids))
+        found = [r.data.case.case_id for r in results if isinstance(r, Ok) and isinstance(r.data, History)]
+        assert found == ids

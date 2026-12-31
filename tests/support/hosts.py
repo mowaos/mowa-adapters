@@ -80,6 +80,8 @@ class Remote:
         self.sent: list[str] = []
         self.faults: dict[str, str] = {}
         self.sessions: dict[str, asyncio.subprocess.Process] = {}
+        self.turn = asyncio.Lock()
+        """The host answers over one pipe, so one request at a time writes to it and reads its answer."""
 
     def client(self, token: str = "agent-token", **options: Any) -> MowaClient:  # noqa: S107
         return MowaClient.http(self.url, headers={"Authorization": f"Bearer {token}"}, **options)
@@ -133,10 +135,11 @@ class Remote:
         self.sent.append(tool)
         process = self.sessions[session]
         assert process.stdin and process.stdout
-        process.stdin.write(json.dumps(request).encode() + b"\n")
-        if "id" not in request:
+        async with self.turn:
+            process.stdin.write(json.dumps(request).encode() + b"\n")
+            answer = json.loads(await process.stdout.readline()) if "id" in request else None
+        if answer is None:
             return await reply(202)
-        answer = json.loads(await process.stdout.readline())
         if fault == "bad_gateway":
             return await reply(502)
         if fault == "cut":  # the connection ends inside the answer

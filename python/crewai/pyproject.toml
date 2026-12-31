@@ -1,0 +1,52 @@
+[project]
+name = "mowa-crewai"
+version = "0.1.0"
+description = "MO·WA profile for CrewAI"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Bruce Gardiner (ScrAtcH)" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mowa-adapter-core>=0.2.0,<0.3",
+  # Stopping a run relies on details that no version policy covers. A weekly run tests the newest release.
+  "crewai>=1.15.56,<1.16",
+]
+
+[project.urls]
+Source = "https://github.com/mowaos/mowa-adapters"
+"MO·WA OS" = "https://github.com/mowaos/mowa-kernel"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mowa_crewai"]
+
+# Not in the repository's shared workspace: CrewAI needs openai 2, and mowa-openai-agents needs openai 3.
+# So this package has its own environment and lock file. Run its tests from this folder.
+[tool.uv.sources]
+mowa-adapter-core = { path = "../core", editable = true }
+
+[dependency-groups]
+dev = ["jsonschema==4.*", "mypy==1.*", "pytest>=8,<10", "pytest-asyncio==1.*", "ruff==0.*", "types-jsonschema"]
+
+[tool.mypy]
+strict = true
+files = ["src", "../../tests/crewai", "../../tests/support/scripted_crewai.py"]
+mypy_path = ["../../tests/support"]
+
+[tool.pytest.ini_options]
+testpaths = ["../../tests/crewai"]
+addopts = "-ra --confcutdir=../.."
+asyncio_mode = "auto"
+pythonpath = ["../../tests/support"]

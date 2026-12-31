@@ -28,6 +28,7 @@ jobs:
             mowa-langchain) short=langchain ;;
             mowa-openai-agents) short=openai-agents ;;
             mowa-pydantic-ai) short=pydantic-ai ;;
+            mowa-crewai) short=crewai ;;
             *) echo "There is no package '$package'."; exit 1 ;;
           esac
           grep -qxF "name = \"$package\"" "python/$short/pyproject.toml"
@@ -38,6 +39,7 @@ jobs:
             echo "package=$package"
             echo "module=${package//-/_}"
             echo "environment=pypi-$short"
+            echo "folder=python/$short"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
@@ -47,15 +49,19 @@ jobs:
       - run: uv sync --all-packages --locked
       - run: uv run pytest
       - run: node tests/host/capture.mjs --check
-      - run: uv build --package "$PACKAGE" --out-dir dist
+      - name: The tests of mowa-crewai, which has its own environment
+        if: steps.release.outputs.package == 'mowa-crewai'
+        working-directory: python/crewai
+        run: uv sync --locked && uv run --no-sync pytest
+      - run: uv build "$FOLDER" --out-dir dist
         env:
-          PACKAGE: ${{ steps.release.outputs.package }}
+          FOLDER: ${{ steps.release.outputs.folder }}
       - run: bash scripts/check-public.sh --release
       - name: The built package installs with the dependencies that are on PyPI, and imports
         env:
           MODULE: ${{ steps.release.outputs.module }}
         run: |
-          uv venv --no-project "$RUNNER_TEMP/clean"
+          uv venv --no-project --python 3.13 "$RUNNER_TEMP/clean"  # CrewAI has no 3.14 yet
           uv pip install --no-sources --python "$RUNNER_TEMP/clean" dist/*.whl
           cd "$RUNNER_TEMP" && clean/bin/python -c "import $MODULE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

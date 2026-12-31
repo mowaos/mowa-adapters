@@ -28,6 +28,11 @@ A version is listed only if the whole test suite passed with it. The first two c
 - **`langchain` stays below 1.8,** because its middleware interface is still changing.
 - **`openai-agents` stays below 0.31,** because the SDK changes quickly. It needs `pydantic` 2.12.2 and `httpx2` 2.12.0, so
   the older versions were tested without `mowa-openai-agents`.
+- **`mowa-crewai` 0.1.0, not released yet,** has an environment of its own, with `crewai` 1.15.56,
+  `mowa-adapter-core` 0.2.0 and host 0.15.3 on Python 3.11, 3.12 and 3.13. CrewAI needs `openai` below 3 and the OpenAI
+  Agents SDK needs 3.48 or later, so it can't be installed together with `mowa-openai-agents`. `crewai` stays between
+  1.15.56 and 1.16, because it changes quickly. The tests also run each week against the newest version. No live model
+  has been tried with it.
 - **`pydantic-ai-slim` may be any 2.x from 2.85,** because Pydantic AI promises no intentional breaking changes in minor
   versions. The tests of `mowa-pydantic-ai` also run each week against the newest one.
 - **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December

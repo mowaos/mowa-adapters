@@ -17,7 +17,8 @@ pip install mowa-pydantic-ai     # for agents made with Pydantic AI
 Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart),
 [LangGraph](python/langgraph/README.md#quickstart), the
 [OpenAI Agents SDK](python/openai-agents/README.md#quickstart) or
-[Pydantic AI](python/pydantic-ai/README.md#quickstart). All need a MO·WA host, which you can run locally.
+[Pydantic AI](python/pydantic-ai/README.md#quickstart). [CrewAI](python/crewai/README.md) is next: its package,
+`mowa-crewai`, is in this repository but not released yet. All need a MO·WA host, which you can run locally.
 
 | Path | Contents |
 | --- | --- |
@@ -27,6 +28,7 @@ Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
 | `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Its README has a quickstart |
+| `python/crewai/` | `mowa-crewai`: runs one CrewAI agent. Not released yet. It has its own environment, see below |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
 
@@ -44,10 +46,18 @@ node tests/host/capture.mjs --check   # the real host still answers as captured
 bash scripts/check-public.sh
 ```
 
+CrewAI needs another version of `openai` than the OpenAI Agents SDK, so `mowa-crewai` is not in the shared environment.
+Its checks run in its own folder:
+
+```bash
+cd python/crewai && uv sync && uv run mypy && uv run pytest
+```
+
 Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contract](docs/spec/SPEC-ADAPTER-CORE-01.md) (`AC`), the
 [LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`), the
 [LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`), the
-[OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`) and the
-[Pydantic AI profile](docs/spec/SPEC-ADAPTER-PYDANTIC-AI-01.md) (`PA`).
+[OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`), the
+[Pydantic AI profile](docs/spec/SPEC-ADAPTER-PYDANTIC-AI-01.md) (`PA`) and the
+[CrewAI profile](docs/spec/SPEC-ADAPTER-CREWAI-01.md) (`CW`).
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

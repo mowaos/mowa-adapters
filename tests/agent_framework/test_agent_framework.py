@@ -1013,22 +1013,22 @@ async def test_the_readme_quickstart_runs(
     assert await code["main"](model, lambda: acted.append(1)) == "done" and acted == [1]
 
 
-async def test_m17_the_readme_workflow_waits_and_resumes(host: Host) -> None:
+def readme_workflow(host: Host, client: MowaClient, model: Scripted, ref: Any) -> Any:
+    """The README's workflow step, new as in a new process, with the checkpoints of earlier ones."""
     from agent_framework import FileCheckpointStorage, WorkflowBuilder
 
     code: dict[str, Any] = {}
     exec(blocks()[1], code)  # noqa: S102
-    folder = host.folder / "checkpoints"
+    step = code["CaseStep"](Mowa(client, HANDOFF), Agent(model), dict(ref))
+    store = FileCheckpointStorage(host.folder / "checkpoints")
+    return WorkflowBuilder(name="w", start_executor=step, checkpoint_storage=store).build(), store
 
-    def build(client: MowaClient, model: Scripted, ref: Any) -> Any:
-        step = code["CaseStep"](Mowa(client, HANDOFF), Agent(model), dict(ref))
-        store = FileCheckpointStorage(folder)
-        return WorkflowBuilder(name="w", start_executor=step, checkpoint_storage=store).build(), store
 
+async def test_m17_the_readme_workflow_waits_and_resumes(host: Host) -> None:
     async with host.client() as client:
         ref = await start(client)
         model = Scripted([propose(ref)], "done")
-        workflow, store = build(client, model, ref)
+        workflow, store = readme_workflow(host, client, model, ref)
         ran = await workflow.run("go")
         asked = ran.get_request_info_events()
         assert len(asked) == 1 and asked[0].data["caseId"] == ref["caseId"]
@@ -1037,15 +1037,55 @@ async def test_m17_the_readme_workflow_waits_and_resumes(host: Host) -> None:
         host.act(ref["caseId"], "REJECT_CALL")
 
         points = sorted(await store.list_checkpoints(workflow_name="w"), key=lambda c: c.timestamp)
-        workflow, _ = build(client, model, ref)  # as in a new process
+        workflow, _ = readme_workflow(host, client, model, ref)
         asked = (await workflow.run(checkpoint_id=points[-1].checkpoint_id)).get_request_info_events()
         ran = await workflow.run(responses={asked[0].request_id: {}})
         assert ran.get_outputs() == ["done"] and codes(model.calls[-1]) == ["COMMITTED"]
 
         # From the checkpoint before the write, the model proposes again from memory. The host refuses it.
         model = Scripted([propose(ref)], "done")
-        workflow, _ = build(client, model, ref)
+        workflow, _ = readme_workflow(host, client, model, ref)
         ran = await workflow.run(checkpoint_id=points[0].checkpoint_id)
         assert ran.get_outputs() == ["done"] and codes(model.calls[-1]) == ["STALE"]
         assert [s["event"] for s in news(model.calls[0])[0]["steps"]] == [MOVE, "REJECT_CALL"]
         assert await events(client, ref) == [MOVE, "REJECT_CALL"]
+
+
+@pytest.mark.parametrize("already_ran", [False, True])
+async def test_m17_going_back_to_before_a_proposal_allows_a_second_one(host: Host, already_ran: bool) -> None:
+    """What the README warns about: with the new `expect`, the host can't tell this from a new wish."""
+
+    async def approve_and_confirm(workflow: Any, asked: Any) -> tuple[str, Any]:
+        host.act(ref["caseId"], "APPROVE_CALL")
+        asked = (await workflow.run(responses={asked.request_id: {}})).get_request_info_events()[0]
+        (effect,) = asked.data["effects"]
+        host.person("confirm", effect["effectId"])
+        assert await client.effect_released(ref["caseId"], effect["effectId"])
+        return effect["effectId"], asked
+
+    async with host.client() as client:
+        ref = await start(client)
+        workflow, store = readme_workflow(
+            host, client, Scripted([propose(ref)], newest("REPORT_RESULT"), "done"), ref
+        )
+        (asked,) = (await workflow.run("go")).get_request_info_events()
+        first = ""
+        if already_ran:
+            first, asked = await approve_and_confirm(workflow, asked)
+            assert (await workflow.run(responses={asked.request_id: {}})).get_outputs() == ["done"]
+            before = [MOVE, "APPROVE_CALL", "REPORT_RESULT"]
+        else:
+            host.act(ref["caseId"], "REJECT_CALL")
+            before = [MOVE, "REJECT_CALL"]
+        assert await events(client, ref) == before
+
+        points = sorted(await store.list_checkpoints(workflow_name="w"), key=lambda c: c.timestamp)
+        model = Scripted(newest(MOVE), "done")
+        workflow, _ = readme_workflow(host, client, model, ref)
+        (asked,) = (await workflow.run(checkpoint_id=points[0].checkpoint_id)).get_request_info_events()
+        assert [s["event"] for s in news(model.calls[0])[0]["steps"]] == before  # it was told
+        assert await events(client, ref) == [*before, MOVE]
+        assert asked.data["state"] == "proposed"  # and a person must decide again
+        if already_ran:
+            second, _ = await approve_and_confirm(workflow, asked)
+            assert second != first

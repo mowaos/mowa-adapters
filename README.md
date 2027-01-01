@@ -4,15 +4,16 @@ Adapters that let agents built in common frameworks work on
 [MO·WA OS](https://github.com/mowaos/mowa-kernel) cases. The agent proposes, the kernel
 decides, and a person approves.
 
-**Status: alpha.** It supports LangChain, LangGraph, the OpenAI Agents SDK, Pydantic AI and CrewAI. Before 1.0,
-a minor version may change the API. The adapter for Microsoft Agent Framework is not released yet.
+**Status: alpha.** It supports LangChain, LangGraph, the OpenAI Agents SDK, Pydantic AI, CrewAI and Microsoft
+Agent Framework. Before 1.0, a minor version may change the API.
 
 ```bash
-pip install mowa-langchain       # for agents made with LangChain's create_agent
-pip install mowa-langgraph       # for LangGraph graphs you build yourself
-pip install mowa-openai-agents   # for agents made with the OpenAI Agents SDK
-pip install mowa-pydantic-ai     # for agents made with Pydantic AI
-pip install mowa-crewai          # for one agent made with CrewAI, not a whole crew
+pip install mowa-langchain         # for agents made with LangChain's create_agent
+pip install mowa-langgraph         # for LangGraph graphs you build yourself
+pip install mowa-openai-agents     # for agents made with the OpenAI Agents SDK
+pip install mowa-pydantic-ai       # for agents made with Pydantic AI
+pip install mowa-crewai            # for one agent made with CrewAI, not a whole crew
+pip install mowa-agent-framework   # for agents made with Microsoft Agent Framework
 ```
 
 `mowa-crewai` and `mowa-openai-agents` can't be installed in the same environment, because they need different versions
@@ -21,8 +22,9 @@ of `openai`.
 Then follow the quickstart for [LangChain](python/langchain/README.md#quickstart),
 [LangGraph](python/langgraph/README.md#quickstart), the
 [OpenAI Agents SDK](python/openai-agents/README.md#quickstart),
-[Pydantic AI](python/pydantic-ai/README.md#quickstart) or [CrewAI](python/crewai/README.md#quickstart). All need a
-MO·WA host, which you can run locally.
+[Pydantic AI](python/pydantic-ai/README.md#quickstart), [CrewAI](python/crewai/README.md#quickstart) or
+[Microsoft Agent Framework](python/agent-framework/README.md#quickstart). All need a MO·WA host, which you can run
+locally.
 
 | Path | Contents |
 | --- | --- |
@@ -32,7 +34,7 @@ MO·WA host, which you can run locally.
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
 | `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Its README has a quickstart |
-| `python/agent-framework/` | `mowa-agent-framework`: runs agents of Microsoft Agent Framework. Its README has a quickstart. Not released yet |
+| `python/agent-framework/` | `mowa-agent-framework`: runs agents of Microsoft Agent Framework. Its README has a quickstart |
 | `python/crewai/` | `mowa-crewai`: runs one CrewAI agent. Its README has a quickstart. It has its own environment, see below |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |

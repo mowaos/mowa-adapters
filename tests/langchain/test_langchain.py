@@ -229,6 +229,51 @@ async def test_c8_replay_from_before_the_write_records_nothing(host: Host) -> No
         assert await events(client, given) == ["NOTE"]
 
 
+@pytest.mark.parametrize("already_ran", [False, True])
+@pytest.mark.parametrize("back_to", ["model", "tools"])
+async def test_c8_going_back_to_before_a_proposal_allows_a_second_one(
+    host: Host, back_to: str, already_ran: bool
+) -> None:
+    """What the README warns about. The old call is refused, a new one with the new `expect` is not."""
+    saver = InMemorySaver()
+
+    async def decide(agent: Any, config: Any) -> str:
+        host.act(given["mowa"]["caseId"], "APPROVE_CALL")
+        (request,) = paused(await agent.ainvoke(Command(resume=RECHECK), config))
+        effect: str = request["effects"][0]["effectId"]
+        host.person("confirm", effect)
+        assert await client.effect_released(request["caseId"], effect)
+        return effect
+
+    async with host.client() as client:
+        given = await start(client)
+        report = [[propose(given, "REPORT_RESULT")]] if already_ran else []
+        first, _ = agent_of(
+            [MowaMiddleware(client, HANDOFF)], given, [propose(given)], *report, "done", checkpointer=saver
+        )
+        await first.ainvoke(given, CONFIG)
+        effect = ""
+        if already_ran:
+            effect = await decide(first, CONFIG)
+            before = ["PROPOSE_TOOL_CALL", "APPROVE_CALL", "REPORT_RESULT"]
+        else:
+            host.act(given["mowa"]["caseId"], "REJECT_CALL")
+            before = ["PROPOSE_TOOL_CALL", "REJECT_CALL"]
+        assert (await first.ainvoke(Command(resume=RECHECK), CONFIG))["messages"][-1].text == "done"
+        assert await events(client, given) == before
+        history = [s async for s in first.aget_state_history(CONFIG)]
+        point = [s for s in history if s.next == (back_to,)][-1]  # the oldest one
+    async with host.client() as client:  # remembers nothing
+        again = [[propose(given)]] * (2 if back_to == "model" else 1)
+        second, _ = agent_of([MowaMiddleware(client, HANDOFF)], given, *again, checkpointer=saver)
+        state = await second.ainvoke(None, point.config)
+        assert [a.get("code", a["outcome"]) for a in answers(state)] == ["STALE", "COMMITTED"]
+        assert await events(client, given) == [*before, "PROPOSE_TOOL_CALL"]
+        assert paused(state)[0]["state"] == "proposed"  # and a person must decide again
+        if already_ran:
+            assert await decide(second, CONFIG) != effect
+
+
 # --- several calls in one message (C4), and one case per conversation (LC-10) ---
 
 

@@ -107,6 +107,14 @@ If a flow step can pause, let it return the outcome, and resume with `mowa.run`,
   the model is not called and your prompt is not saved, so pass it again later.
 - **Store `outcome.reference` and `outcome.history` together,** as JSON. The reference says what the model was last told.
   The next run uses it to tell the model what has happened since.
+- **Always resume from the latest reference and history.** If you go back to before a proposal, the model is told what
+  has happened since, but it can still make the same proposal again, even if a person rejected the first. The host
+  accepts that as a new proposal, which needs its own decision. The same can happen after a crash that lost the latest
+  state.
+- **Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the
+  action runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you
+  can't rule this out, also check for something that identifies the action itself, such as the number of the invoice
+  to pay.
 - **Check `outcome.paused` before you use `outcome.result`.** At `max_iter`, CrewAI forces a final answer, and a tool with
   `result_as_answer` ends the run. Both can happen just after a proposal. Both fields are then set, and the answer was
   written without checking the case.

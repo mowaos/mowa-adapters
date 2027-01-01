@@ -1,6 +1,6 @@
 # SPEC-ADAPTER-CORE-01: Shared Adapter Contract
 
-- **Version:** 1.1, 2026-12-30. Changes AC-14 and adds AC-63 (wording for the model)
+- **Version:** 1.2, 2027-01-01. Limits AC-45 to the repeated call and adds AC-64 (going back to before a write). 1.1 changed AC-14 and added AC-63
 - **Applies to:** every MO·WA agent-framework adapter
 - **Host baseline:** `@mowaos/mcp` 0.15.3. What this document says about it also holds for 0.15.0 to 0.15.2, except the `expect` race in 0.15.0 (section 8.4)
 
@@ -345,6 +345,10 @@ MCP has no idempotency key in 0.15. If a write times out, the step may or may no
 ### 8.5 Replay
 
 - **AC-45.** When a framework replays a write from a checkpoint, the core sends the originally recorded `expect`. If the step was already recorded, the host answers `STALE`, and the run continues from the current view. Profiles MUST NOT refresh `expect` silently before a replayed write.
+- **AC-64.** AC-45 protects against the repeated **call**, not against a model that proposes again. After `STALE`, or when it is asked again from before the write, the model has the new `expect`. It can then make the same proposal a second time, and the host records it if the flow allows it, because nothing shows that it is not a new wish. The same can happen after a crash that lost the later state. Documentation MUST say:
+  - to resume from the latest saved state;
+  - that going back to before a proposal can lead to a second one, which needs its own decision;
+  - never to go back to before a proposal whose action has run. The second effect has a new `effectId`, so a check for each effect does not stop it.
 
 ---
 
@@ -390,7 +394,7 @@ MCP has no idempotency key in 0.15. If a write times out, the step may or may no
 | T8 | An effect that is waiting, rejected or missing: the action does not run. Confirmed: it runs once | AC-32, AC-33 |
 | T9 | Two parallel proposals with the same `expect`: exactly one recorded | AC-43 |
 | T10 | Response dropped after commit: `COMMITTED` if the trace matches, else `UNKNOWN`. Never two steps | AC-37, AC-38 |
-| T11 | Replay from an older checkpoint: `STALE`, nothing recorded twice | AC-45 |
+| T11 | Replay from an older checkpoint: the repeated call is `STALE` and records nothing. A new proposal with the new `expect` is recorded, with an effect of its own | AC-45, AC-64 |
 | T12 | A failed guard is reported as a recorded fallback | AC-20 |
 | T13 | Unknown refusal code: stops, no retry | AC-36 |
 | T14 | Planted secrets in the credential, payload and facts appear in no log, trace, state or model message where they are not allowed | AC-4, AC-22, AC-52 |

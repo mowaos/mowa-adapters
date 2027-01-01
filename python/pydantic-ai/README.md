@@ -73,6 +73,14 @@ mowa-mcp confirm <effectId> --db case.db
 - **Store `outcome.reference` and `outcome.history` together.** The reference says what the model was last told. The next
   run uses it to tell the model what has happened since. Store the history as JSON with Pydantic AI's
   `ModelMessagesTypeAdapter`.
+- **Always resume from the latest reference and history.** If you go back to before a proposal, the model is told what
+  has happened since, but it can still make the same proposal again, even if a person rejected the first. The host
+  accepts that as a new proposal, which needs its own decision. The same can happen after a crash that lost the latest
+  state.
+- **Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the
+  action runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you
+  can't rule this out, also check for something that identifies the action itself, such as the number of the invoice
+  to pay.
 - **Check `outcome.paused` before you use `outcome.result`.** A model can give its final answer in the same message as a
   proposal. Both are then set, and that answer was written before the host had replied.
 - **Don't use `end_strategy="early"`.** The framework then drops a proposal that comes with a final answer, and the answer

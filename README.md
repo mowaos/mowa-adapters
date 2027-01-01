@@ -5,7 +5,7 @@ Adapters that let agents built in common frameworks work on
 decides, and a person approves.
 
 **Status: alpha.** It supports LangChain, LangGraph, the OpenAI Agents SDK, Pydantic AI and CrewAI. Before 1.0,
-a minor version may change the API.
+a minor version may change the API. The adapter for Microsoft Agent Framework is not released yet.
 
 ```bash
 pip install mowa-langchain       # for agents made with LangChain's create_agent
@@ -32,6 +32,7 @@ MO·WA host, which you can run locally.
 | `python/langchain/` | `mowa-langchain`: a middleware for LangChain agents. Its README has a quickstart |
 | `python/openai-agents/` | `mowa-openai-agents`: runs agents of the OpenAI Agents SDK. Its README has a quickstart |
 | `python/pydantic-ai/` | `mowa-pydantic-ai`: runs Pydantic AI agents. Its README has a quickstart |
+| `python/agent-framework/` | `mowa-agent-framework`: runs agents of Microsoft Agent Framework. Its README has a quickstart. Not released yet |
 | `python/crewai/` | `mowa-crewai`: runs one CrewAI agent. Its README has a quickstart. It has its own environment, see below |
 | `docs/` | The [specs](docs/spec/), [threat notes](docs/threats.md) and [tested versions](docs/versions.md) |
 | `tests/host/` | The pinned host, and the script that captures its responses |
@@ -61,7 +62,8 @@ Rule numbers such as `AC-38` or `LG-6` in the code refer to the [adapter contrac
 [LangGraph profile](docs/spec/SPEC-ADAPTER-LANGGRAPH-01.md) (`LG`), the
 [LangChain profile](docs/spec/SPEC-ADAPTER-LANGCHAIN-01.md) (`LC`), the
 [OpenAI Agents profile](docs/spec/SPEC-ADAPTER-OPENAI-AGENTS-01.md) (`OA`), the
-[Pydantic AI profile](docs/spec/SPEC-ADAPTER-PYDANTIC-AI-01.md) (`PA`) and the
-[CrewAI profile](docs/spec/SPEC-ADAPTER-CREWAI-01.md) (`CW`).
+[Pydantic AI profile](docs/spec/SPEC-ADAPTER-PYDANTIC-AI-01.md) (`PA`), the
+[CrewAI profile](docs/spec/SPEC-ADAPTER-CREWAI-01.md) (`CW`) and the
+[Agent Framework profile](docs/spec/SPEC-ADAPTER-AGENT-FRAMEWORK-01.md) (`MA`).
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Licensed under Apache-2.0.

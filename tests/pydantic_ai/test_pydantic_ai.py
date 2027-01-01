@@ -231,6 +231,45 @@ async def test_a_crash_after_the_write_does_not_repeat_the_step(host: Host) -> N
         assert await events(client, ref) == [MOVE] and host.sent("mowa_propose") == 1
 
 
+@pytest.mark.parametrize("already_ran", [False, True])
+async def test_going_back_to_before_a_proposal_allows_a_second_one(host: Host, already_ran: bool) -> None:
+    """What the README warns about: with the new `expect`, the host can't tell this from a new wish."""
+
+    async def decide(outcome: Outcome) -> tuple[str, Outcome]:
+        host.act(ref["caseId"], "APPROVE_CALL")
+        outcome = await again(mowa, agent, outcome)
+        assert outcome.paused
+        effect: str = outcome.paused["effects"][0]["effectId"]
+        host.person("confirm", effect)
+        assert await client.effect_released(ref["caseId"], effect)
+        return effect, outcome
+
+    async with host.client() as client:
+        ref = await start(client)
+        mowa = Mowa(client, HANDOFF)
+        report = [newest("REPORT_RESULT")] if already_ran else []
+        agent, _ = agent_of([propose(ref)], *report, "done")
+        outcome = await mowa.run(agent, "go", ref)
+        effect = ""
+        if already_ran:
+            effect, outcome = await decide(outcome)
+            before = [MOVE, "APPROVE_CALL", "REPORT_RESULT"]
+        else:
+            host.act(ref["caseId"], "REJECT_CALL")
+            before = [MOVE, "REJECT_CALL"]
+        assert (await again(mowa, agent, outcome)).result
+        assert await events(client, ref) == before
+
+        # With the state of before the proposal, as also after a crash that lost the later one.
+        agent, model = agent_of(newest(MOVE))
+        outcome = await mowa.run(agent, "go", ref)
+        assert [s["event"] for s in news(model.calls[0])[0]["steps"]] == before  # it was told
+        assert await events(client, ref) == [*before, MOVE]
+        assert outcome.paused and outcome.paused["state"] == "proposed"  # and a person must decide again
+        if already_ran:
+            assert (await decide(outcome))[0] != effect
+
+
 # --- one write per call and per message (P4, P5), and what may be sent (P10) ---
 
 

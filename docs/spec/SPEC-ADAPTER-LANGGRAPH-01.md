@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-LANGGRAPH-01: LangGraph Profile
 
-- **Version:** 1.0, 2026-12-29
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.1, 2027-01-01. Corrects LG-18
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-langgraph` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
 
@@ -76,7 +76,7 @@ class MowaState(TypedDict):
 ## 6. Retries, replay and parallel calls
 
 - **LG-17.** `mowa_tools` is never retried or cached, and `mowa_gate` is never cached. The profile sets both explicitly, because `set_node_defaults` would otherwise apply to them: a retry would repeat a write, and a cached gate would answer from the past. The core owns retries.
-- **LG-18.** Replaying from an older checkpoint runs the write again. The recorded tool call still carries its original `expect`, so the host answers `STALE` and nothing is recorded twice (AC-45). Nothing is built from `checkpoint_id`.
+- **LG-18.** Replaying from an older checkpoint runs the write again. The recorded tool call still carries its original `expect`, so the host answers `STALE` and the call records nothing (AC-45). Nothing is built from `checkpoint_id`. But the model then has the new `expect` and can propose the same again (AC-64), also when the replay starts before the model's message. `STALE` does not tell it which steps were taken, so it may not know of an earlier proposal or its rejection.
 - **LG-19.** Several tool calls in one message are allowed. `mowa_tools` runs them in order, so the second proposal with the same `expect` gets `STALE`.
 
 ## 7. Tracing
@@ -90,7 +90,7 @@ class MowaState(TypedDict):
 | L1 | Example flow end to end: propose, pause, person approves, resume, effect confirmed, action runs once, report result | LG-1, LG-12, AC-32 |
 | L2 | Pause, new process, load from a persistent checkpointer, resume | LG-1, LG-7 |
 | L3 | Resume before approval, twice: still paused, one step recorded | LG-13 |
-| L4 | Time travel to before the write: `STALE`, no new step | LG-18 |
+| L4 | Time travel to before the write, and to before the model's message: the old call is `STALE`, a new one with the new `expect` is recorded | LG-18, AC-64 |
 | L5 | Two parallel proposals in one model message: one recorded | LG-19 |
 | L6 | Search every checkpoint for the credential, facts and effect payloads: none found | LG-4, LG-7 |
 | L7 | Crash between write and checkpoint, then re-run: no second step on the case | LG-9, AC-45 |

@@ -76,10 +76,18 @@ mowa-mcp confirm <effectId> --db case.db
 
 - **Resuming approves nothing.** The gate ignores the value and reads the case again. Don't use `Command(resume=None)`:
   it crashes langgraph 1.3.6.
+- **Always resume from the latest checkpoint.** If you go back to before a proposal, the host refuses the old call as
+  `STALE`, but the model isn't told that it already proposed this. It can then make the same proposal again, even if a
+  person rejected the first. The host accepts that as a new proposal, which needs its own decision. The same can
+  happen after a crash that lost the latest state.
+- **Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the
+  action runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you
+  can't rule this out, also check for something that identifies the action itself, such as the number of the invoice
+  to pay.
 - **Problems that need an operator** (a lost write, broken facts, an unknown refusal) go to your node if you pass
   `operator="its_name"`. Otherwise the run raises `MowaOperatorError`. To get full results, pass `on_result`.
 - **`on_result` runs after a write is recorded.** If it raises, LangGraph has not saved the answer. Running the graph
-  again then sends the proposal again with its old `expect`, and the host refuses it as `STALE`.
+  again then sends the proposal again with its old `expect`, and the host refuses that call as `STALE`.
 - **One conversation, one case.** Set `mowa` to `None` in the state to begin with another.
 - **Other tools** go in `MowaGraph(..., other_tools=[...])`. Never give the agent an ungoverned tool for an action that
   the case governs. Tools that return a LangGraph `Command` are not supported there.

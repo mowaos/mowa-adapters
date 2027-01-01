@@ -73,6 +73,14 @@ mowa-mcp confirm <effectId> --db case.db
   resume it.
 - **Resuming approves nothing.** The value is ignored and the case is read again. Don't use `Command(resume=None)`: it
   crashes langgraph 1.3.6.
+- **Always resume from the latest checkpoint.** If you go back to before a proposal, the host refuses the old call as
+  `STALE`, but the model isn't told that it already proposed this. It can then make the same proposal again, even if a
+  person rejected the first. The host accepts that as a new proposal, which needs its own decision. The same can
+  happen after a crash that lost the latest state.
+- **Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the
+  action runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you
+  can't rule this out, also check for something that identifies the action itself, such as the number of the invoice
+  to pay.
 - **`HumanInTheLoopMiddleware` is not a MO·WA approval.** You can use it to check or edit a proposal before it is sent.
   After "approve", the case still waits for a person at the host.
 - **One proposal per message.** LangChain runs the tool calls of one message at the same time, so only the first

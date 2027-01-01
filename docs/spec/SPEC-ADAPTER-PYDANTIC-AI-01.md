@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-PYDANTIC-AI-01: Pydantic AI Profile
 
-- **Version:** 1.0, 2026-12-31
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.1, 2027-01-01. Says what happens when an older saved state is used (AC-64)
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-pydantic-ai` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
 
@@ -77,7 +77,7 @@ Pydantic AI runs the tool calls of one message at the same time.
 
 ## 5. State and resume
 
-- **PA-21.** The application stores two things between runs: `outcome.reference` (AC-50) and `outcome.history`, the framework's own messages. The reference is **what the model was last told**, as in OA-16.
+- **PA-21.** The application stores two things between runs: `outcome.reference` (AC-50) and `outcome.history`, the framework's own messages. The reference is **what the model was last told**, as in OA-16. An older reference and conversation let the model make the same proposal again, although it is told of the first (AC-64).
 - **PA-22.** `mowa.run()` first reads the case. If its `expect` or `turn` differs from the reference, it adds one user message with the fresh summary, the new steps and every effect's status, as in OA-17. If the application also passes `deferred_tool_results`, the message MUST come after the answers they produce, just before the model call: model providers refuse a message between a tool call and its answer.
 - **PA-23.** Resuming is calling `mowa.run()` again with the stored history and reference. The prompt can be left out. It is never read as a decision: `{"approved": true}` before a real approval pauses again (AC-30).
 - **PA-24.** If the case is still `WAITING`, `mowa.run()` returns the pause without calling the framework. The prompt is not saved, and the application passes it again. Otherwise every early resume would add another prompt to the history.
@@ -123,7 +123,7 @@ Pydantic AI runs the tool calls of one message at the same time.
 | --- | --- | --- |
 | P1 | Example flow end to end: propose, pause, person approves, pause for the effect, effect confirmed, final answer | PA-1, PA-21, PA-22 |
 | P2 | Resume before approval, three times: still paused, no model call, history unchanged | PA-23, PA-24 |
-| P3 | Pause, new process, load history and reference from JSON, resume | PA-21 |
+| P3 | Pause, new process, load history and reference from JSON, resume. From the state of before a proposal: the model is told, and a second proposal is recorded | PA-21, AC-64 |
 | P4 | The tool body runs once per call: across pause, resume and `HandleDeferredToolCalls`, and when a capability repeats the call | PA-2, PA-3, PA-16 |
 | P5 | Two writes in one message: one sent, one `STALE` | PA-15 |
 | P6 | Another tool fails before, during and after the write; also a timeout and an outside cancellation: one step recorded, and the model reads the host's answer | PA-17, PA-18, PA-26 |

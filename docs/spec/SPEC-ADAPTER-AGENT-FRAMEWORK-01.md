@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-AGENT-FRAMEWORK-01: Microsoft Agent Framework Profile (Python)
 
-- **Version:** 1.1, 2027-01-01. Corrects what happens after a restore from before a write (section 7)
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.2, 2027-01-01. Names AC-64. 1.1 corrected what happens after a restore from before a write (section 7)
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-agent-framework` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
 - **Not covered:** .NET
@@ -94,7 +94,7 @@ The framework runs the tool calls of one message at the same time.
 | `ToolApprovalMiddleware` | Allowed. Its rules can approve a call with no person involved, so they MUST NOT be described as a human check. The pause still holds |
 | Workflows (`WorkflowBuilder`) | Allowed when the application's own executor calls `mowa.run()` and waits with `ctx.request_info()`. Its answer only wakes the workflow. The session and reference MUST be in the executor's checkpoint state |
 | An agent as a workflow step, or `@step` functions | Not through this profile: `mowa.run()` is not involved, so there are no MO·WA tools. Documentation MUST warn against proposing from a hand-written tool there, because both run again after a failure |
-| Restoring a checkpoint from before a write | The case is read first and the model is told of the step. A proposal with the old `expect` is `STALE`. But the model is also asked again and has the new `expect`, so it can make the same proposal a second time, which the host records if the flow allows it. Documentation MUST say to resume from the latest checkpoint, and MUST warn against going back to before a proposal whose action has run: the second effect has a new `effectId`, so a check for each effect does not stop it |
+| Restoring a checkpoint from before a write | The case is read first and the model is told of the step. A proposal with the old `expect` is `STALE`. But the model is also asked again and has the new `expect`, so it can make the same proposal a second time, which the host records if the flow allows it (AC-64). Documentation MUST say to resume from the latest checkpoint, and MUST warn against going back to before a proposal whose action has run: the second effect has a new `effectId`, so a check for each effect does not stop it |
 | `AgentLoopMiddleware` | Allowed (MA-5) |
 | The application's own middleware | Allowed. One that replaces the empty response can invent an answer, but `mowa.run()` still reports the pause, because it knows the state from its last read or write |
 | Compaction, own history providers, `require_per_service_call_history_persistence` | Allowed |

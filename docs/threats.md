@@ -26,7 +26,7 @@ A person approves on the host. That path never goes through the adapter.
 | A run is resumed with a forged or premature "approved" | The value is ignored. The case is read again |
 | A framework's own "approve" is taken for an approval on the host | In LangChain, the OpenAI Agents SDK, Pydantic AI and Agent Framework it only lets the proposal be sent. The case still waits for a person at the host. CrewAI's `human_input` asks only after the step was recorded |
 | An action runs without approval | `effect_released` is true only when that exact effect was confirmed on the host. If the host cannot be asked, it is false |
-| A checkpoint is replayed, or a run crashes halfway | The original `expect` is sent, so the host refuses the repeat |
+| A checkpoint is replayed, or a run crashes halfway | The original `expect` is sent, so the host refuses the repeated call. The model can still propose the same again: see number 4 below |
 | A framework goes on after a time limit or a cancellation, and writes again | CrewAI does this. `mowa.run` closes the run first: its tools then refuse every call, and its check stops the next model call |
 | Facts, effect payloads or details of the host reach the model | The model gets a short summary built from named fields. Host text about failures is replaced |
 | Traces carry payloads to a third party | `mowa.run` turns off the OpenAI Agents SDK's trace content by default, and refuses to start a Pydantic AI or Agent Framework run whose content is traced, or a CrewAI run while CrewAI's tracing is on. For LangSmith, see below |
@@ -40,13 +40,17 @@ A person approves on the host. That path never goes through the adapter.
 2. **Keep the agent away from the host's files and commands.** On a local host, a person approves with a command. An
    agent with a shell under the same account could run it. See the host's own README on using a separate account.
 3. **Make the action idempotent,** keyed on `effectId`. A resumed run can reach it twice.
-4. **Set the handover states and effects.** Without them, a run pauses only when the agent has no move left.
-5. **Treat payloads as public to everyone who can read the record.** They are kept permanently. They are also in your
+4. **Resume from the latest saved state.** From an older one, or after a crash that lost the latest, the model can make the
+   same proposal again, even if a person rejected it or its action has already run. The host records that as a new
+   proposal, which needs its own decision. Its `effectId` is new, so number 3 doesn't stop a second action. Where that
+   would do harm, also check for something that identifies the action itself, such as the number of the invoice to pay.
+5. **Set the handover states and effects.** Without them, a run pauses only when the agent has no move left.
+6. **Treat payloads as public to everyone who can read the record.** They are kept permanently. They are also in your
    checkpoints, sessions, message histories and saved run states, and in LangSmith unless you hide inputs and outputs.
-6. **Use TLS for a remote host.** The adapter does not refuse `http://`, and a token sent over it can be read.
-7. **Give each agent its own credential.** Never give an adapter a person's.
-8. **Keep the `mcp` logger above `DEBUG`.** At that level the MCP SDK logs whole messages, payloads included.
-9. **Decide who looks at `UNKNOWN`.** On hosts that don't return the write's trace, every lost write ends there.
+7. **Use TLS for a remote host.** The adapter does not refuse `http://`, and a token sent over it can be read.
+8. **Give each agent its own credential.** Never give an adapter a person's.
+9. **Keep the `mcp` logger above `DEBUG`.** At that level the MCP SDK logs whole messages, payloads included.
+10. **Decide who looks at `UNKNOWN`.** On hosts that don't return the write's trace, every lost write ends there.
 
 ## Known limits
 

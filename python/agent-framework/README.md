@@ -108,7 +108,8 @@ class CaseStep(Executor):
 
 **Always resume from the latest checkpoint.** If you go back to one from before a proposal, the model is told what has
 happened since, but it is also asked your question again. It can then make the same proposal a second time, even if a
-person rejected the first. The host accepts that as a new proposal, which needs its own decision.
+person rejected the first. The host accepts that as a new proposal, which needs its own decision. The same can happen
+after a crash that lost the latest checkpoint.
 
 **Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the action
 runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you can't rule this

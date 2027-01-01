@@ -29,7 +29,7 @@ from agents.testing import ModelStep, ScriptedModel, assistant_message, function
 from agents.tracing import TracingProcessor
 from hosts import PACKAGE, PASS, Host, Remote
 from mowa_adapter_core import TOOLS, CaseView, Committed, History, MowaClient, Ok, Result, Turn, reference_of
-from mowa_openai_agents import Mowa, MowaOperatorError, runner
+from mowa_openai_agents import Mowa, MowaOperatorError, Outcome, runner
 from scripted_openai import HANDOFF
 
 WRITES = {"mowa_propose", "mowa_start_case"}
@@ -220,6 +220,45 @@ async def test_a_crash_after_the_write_does_not_repeat_the_step(host: Host) -> N
         _, again = await in_a_new_process(host, ref, "start")
         assert again["paused"]["state"] == "proposed"
         assert await events(client, ref) == ["PROPOSE_TOOL_CALL"] and host.sent("mowa_propose") == 1
+
+
+@pytest.mark.parametrize("already_ran", [False, True])
+async def test_going_back_to_before_a_proposal_allows_a_second_one(host: Host, already_ran: bool) -> None:
+    """What the README warns about: with the new `expect`, the host can't tell this from a new wish."""
+
+    async def decide(outcome: Outcome) -> tuple[str, Outcome]:
+        host.act(ref["caseId"], "APPROVE_CALL")
+        outcome = await mowa.run(agent, outcome.history, outcome.reference)
+        assert outcome.paused
+        effect: str = outcome.paused["effects"][0]["effectId"]
+        host.person("confirm", effect)
+        assert await client.effect_released(ref["caseId"], effect)
+        return effect, outcome
+
+    async with host.client() as client:
+        ref = await start(client)
+        mowa = Mowa(client, HANDOFF)
+        report = [newest("REPORT_RESULT")] if already_ran else []
+        agent, _ = agent_of(mowa, [propose(ref)], *report, DONE)
+        outcome = await mowa.run(agent, "go", ref)
+        effect = ""
+        if already_ran:
+            effect, outcome = await decide(outcome)
+            before = [MOVE, "APPROVE_CALL", "REPORT_RESULT"]
+        else:
+            host.act(ref["caseId"], "REJECT_CALL")
+            before = [MOVE, "REJECT_CALL"]
+        assert (await mowa.run(agent, outcome.history, outcome.reference)).result
+        assert await events(client, ref) == before
+
+        # With the state of before the proposal, as also after a crash that lost the later one.
+        agent, model = agent_of(mowa, newest(MOVE))
+        outcome = await mowa.run(agent, "go", ref)
+        assert [s["event"] for s in news(list(model.calls[0].input))[0]["steps"]] == before  # it was told
+        assert await events(client, ref) == [*before, MOVE]
+        assert outcome.paused and outcome.paused["state"] == "proposed"  # and a person must decide again
+        if already_ran:
+            assert (await decide(outcome))[0] != effect
 
 
 # --- handoffs and agents as tools (O4, O9) ---

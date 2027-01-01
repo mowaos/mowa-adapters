@@ -2,6 +2,12 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
+## Not released yet
+
+Documentation only, for all adapters. Going back to a saved state from before a proposal can lead to a second proposal,
+also of an action that has already run. The documents said, or could be read to say, that the host refuses this. It
+refuses only the repeated call. The READMEs on PyPI change with each package's next version.
+
 ## mowa-agent-framework 0.1.0 (2027-01-01)
 
 First version: `mowa.run` lets agents made with Microsoft Agent Framework work on MO·WA cases, also in a step of a

@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-OPENAI-AGENTS-01: OpenAI Agents SDK Profile
 
-- **Version:** 1.0, 2026-12-30
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.1, 2027-01-01. Says what happens when an older saved state is used (AC-64)
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-openai-agents` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
 
@@ -65,7 +65,7 @@ The SDK runs the tool calls of one message at the same time.
 
 ## 5. State and resume
 
-- **OA-16.** The application stores the reference of AC-50 between runs, and passes it to the next one. `outcome.reference` is **what the model was last told**, which can be older than the case: a pause, a refusal or a list of moves does not advance it, because none of them tells the model which steps were taken. `outcome.paused` holds the current state. The conversation is stored separately, either in an SDK `Session` or as the list in `outcome.history`. When `mowa.run()` raises, the application keeps the reference it already had, or takes the one in `MowaOperatorError.outcome`.
+- **OA-16.** The application stores the reference of AC-50 between runs, and passes it to the next one. `outcome.reference` is **what the model was last told**, which can be older than the case: a pause, a refusal or a list of moves does not advance it, because none of them tells the model which steps were taken. `outcome.paused` holds the current state. The conversation is stored separately, either in an SDK `Session` or as the list in `outcome.history`. When `mowa.run()` raises, the application keeps the reference it already had, or takes the one in `MowaOperatorError.outcome`. An older reference and conversation let the model make the same proposal again, although it is told of the first (AC-64).
 - **OA-17.** `mowa.run()` first reads the case. If its `expect` or `turn` differs from the reference, it adds one user message with the fresh summary, only the steps that are new, and every effect's status. An effect can be confirmed or rejected without a new step. The message says that it is information from the host.
 - **OA-18.** Resuming is calling `mowa.run()` again with the same agent, conversation and reference. With a session, the input can be an empty list, because the news of OA-17 is then the input. The input is never read as a decision: `{"approved": true}` before a real approval pauses again (AC-30).
 - **OA-19.** If the case is still `WAITING`, `mowa.run()` returns the pause without calling the SDK. The input is then not saved, and the application passes it again when it resumes. Otherwise every early resume would add another copy to the session.
@@ -109,7 +109,7 @@ The SDK runs the tool calls of one message at the same time.
 | --- | --- | --- |
 | O1 | Example flow end to end, with a session and with a list: propose, pause, person approves, resume, effect confirmed, final answer. Two writes, and the model is told of the approval although it paused twice | OA-1, OA-16, OA-17 |
 | O2 | Resume before approval, three times: still paused, no model call, nothing added to the session | OA-18, OA-19 |
-| O3 | Pause, new process, load the session and the reference, resume | OA-16 |
+| O3 | Pause, new process, load the session and the reference, resume. From the state of before a proposal: the model is told, and a second proposal is recorded | OA-16, AC-64 |
 | O4 | Handoff in the same message as the write: paused, the next agent's model is not called | OA-1, OA-3 |
 | O5 | Two writes in one message: one sent, one `STALE` | OA-12 |
 | O6 | Another tool fails before, during and after the write, also when the write's answer is lost: one step recorded, and the next run tells the model | OA-13, OA-14, OA-17 |

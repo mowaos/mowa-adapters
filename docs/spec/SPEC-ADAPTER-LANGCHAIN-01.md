@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-LANGCHAIN-01: LangChain Profile
 
-- **Version:** 1.0, 2026-12-30
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.1, 2027-01-01. Corrects LC-22
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Related:** [SPEC-ADAPTER-LANGGRAPH-01](SPEC-ADAPTER-LANGGRAPH-01.md) 1.0, for applications that build their own graph
 - **Package:** `mowa-langchain` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
@@ -82,7 +82,7 @@ class MowaAgentState(AgentState):
 - **LC-19.** A problem is a refusal of category `OPERATOR` or `NEEDS_FACTS`, any `UNKNOWN`, a `STUCK` or unreadable case, or an error raised by `on_result`. What happens in the tool step is saved in `mowa_problem`, and the next `before_model` raises `MowaOperatorError`. What `before_model` finds itself is raised at once. For an error raised by `on_result`, the message names only its type. There is no operator node in `create_agent`.
 - **LC-20.** The tool step MUST NOT raise for any of these. An error there would lose the answer, and `ToolRetryMiddleware` would run the write again.
 - **LC-21.** Running the agent again without new input raises the same problem and sends nothing. New input counts as the operator's decision to go on, and clears it.
-- **LC-22.** If the process stops after the write but before LangChain saves it, the re-run sends the call with its original `expect`, and the host answers `STALE` (AC-45). Replaying an older checkpoint does the same. LangChain saves checkpoints in the background by default, so the model's last message can be lost too. The model is then asked again, and the old `expect` protects the case in the same way.
+- **LC-22.** If the process stops after the write but before LangChain saves it, the re-run sends the call with its original `expect`, and the host answers `STALE` (AC-45). Replaying an older checkpoint does the same. LangChain saves checkpoints in the background by default, so the model's last message can be lost too. The model is then asked again. In each of these cases, only a call with the old `expect` is refused. The model then has the new one and can propose the same again (AC-64). `STALE` does not tell it which steps were taken, so it may not know of an earlier proposal or its rejection.
 
 ## 8. Other middleware
 
@@ -116,7 +116,7 @@ class MowaAgentState(AgentState):
 | C5 | Approval middleware: approve, edit, reject, an edit to another case, and an edit that turns another tool's call into a proposal. Both modes, both list positions | LC-2, LC-3, LC-9, LC-10 |
 | C6 | Lost write: raises after the answer is saved. Two re-runs send nothing | LC-19 to LC-21 |
 | C7 | `ToolRetryMiddleware` with a failing `on_result`, both list positions: one write | LC-20 |
-| C8 | Crash after the write, and time travel to before it: `STALE`, no new step | LC-22 |
+| C8 | Crash after the write, and time travel to before it or to before the model's message: the old call is `STALE`, a new one with the new `expect` is recorded | LC-22, AC-64 |
 | C9 | Summarisation in both list positions: the case stays bound and the run pauses | LC-15 |
 | C10 | Search every checkpoint for the credential, facts and effect payloads: none found | LC-4, LC-8 |
 | C11 | Ended case: a final answer, no write tools offered | LC-18 |

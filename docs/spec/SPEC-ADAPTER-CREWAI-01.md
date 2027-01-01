@@ -1,7 +1,7 @@
 # SPEC-ADAPTER-CREWAI-01: CrewAI Profile
 
-- **Version:** 1.0, 2026-12-31
-- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
+- **Version:** 1.1, 2027-01-01. Says what happens when an older saved state is used (AC-64)
+- **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.2. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-crewai` (Python 3.11 to 3.13; CrewAI does not support 3.14)
 - **Tested versions:** [versions.md](../versions.md)
 
@@ -61,7 +61,7 @@ save(outcome.reference, outcome.history)  # pass both to the next run
 
 ## 5. State and resume
 
-- **CW-17.** The application stores `outcome.reference` (AC-50), which is what the model was last told, and `outcome.history`, a list of plain messages.
+- **CW-17.** The application stores `outcome.reference` (AC-50), which is what the model was last told, and `outcome.history`, a list of plain messages. An older reference and conversation let the model make the same proposal again, although it is told of the first (AC-64).
 - **CW-18.** On the first model call, the hook puts the stored history, the new prompt and the news about the case into the message list, in place. The history goes before CrewAI's own request, and the news after it, so that CrewAI's memory still searches for the request. The history MUST NOT be passed to `kickoff`: CrewAI would present its last user message, which can be the news, as "Current Task".
 - **CW-33.** CrewAI moves long tool results to temporary files, which are gone after the run. This MUST be off for the run, because the history is kept. Two fields of CrewAI are not saved: `cache_breakpoint`, and `raw_tool_call_parts`, which holds objects that are not JSON.
 - **CW-19.** Resuming is calling `mowa.run()` again with both. The prompt can be left out. It is never read as a decision: `{"approved": true}` before a real approval pauses again (AC-30).
@@ -107,7 +107,7 @@ save(outcome.reference, outcome.history)  # pass both to the next run
 
 | # | Test | Rules |
 | --- | --- | --- |
-| C1 | Example flow end to end, with history and reference through JSON | CW-1, CW-17, CW-18 |
+| C1 | Example flow end to end, with history and reference through JSON. From the state of before a proposal: the model is told, and a second proposal is recorded | CW-1, CW-17, CW-18, AC-64 |
 | C2 | Resume before approval, three times: no model call, history unchanged | CW-19, CW-20 |
 | C3 | Provider error after a write, then a new run: one step, and the model reads the host's answer | CW-14, CW-15, CW-21 |
 | C4 | **Time limit and cancellation with a slow neighbour. Wait, then check that nothing more was called or recorded** | CW-13, CW-14 |

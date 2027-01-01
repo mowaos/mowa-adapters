@@ -1,6 +1,6 @@
 # SPEC-ADAPTER-AGENT-FRAMEWORK-01: Microsoft Agent Framework Profile (Python)
 
-- **Version:** 1.0, 2026-12-31
+- **Version:** 1.1, 2027-01-01. Corrects what happens after a restore from before a write (section 7)
 - **Builds on:** [SPEC-ADAPTER-CORE-01](SPEC-ADAPTER-CORE-01.md) 1.1. Its `AC-n` rules apply in full and are not repeated here
 - **Package:** `mowa-agent-framework` (Python 3.11+)
 - **Tested versions:** [versions.md](../versions.md)
@@ -94,7 +94,7 @@ The framework runs the tool calls of one message at the same time.
 | `ToolApprovalMiddleware` | Allowed. Its rules can approve a call with no person involved, so they MUST NOT be described as a human check. The pause still holds |
 | Workflows (`WorkflowBuilder`) | Allowed when the application's own executor calls `mowa.run()` and waits with `ctx.request_info()`. Its answer only wakes the workflow. The session and reference MUST be in the executor's checkpoint state |
 | An agent as a workflow step, or `@step` functions | Not through this profile: `mowa.run()` is not involved, so there are no MO·WA tools. Documentation MUST warn against proposing from a hand-written tool there, because both run again after a failure |
-| Restoring a checkpoint from before a write | Safe with the profile: the case is read first, the model is told of the step, and a repeated proposal is `STALE` |
+| Restoring a checkpoint from before a write | The case is read first and the model is told of the step. A proposal with the old `expect` is `STALE`. But the model is also asked again and has the new `expect`, so it can make the same proposal a second time, which the host records if the flow allows it. Documentation MUST say to resume from the latest checkpoint, and MUST warn against going back to before a proposal whose action has run: the second effect has a new `effectId`, so a check for each effect does not stop it |
 | `AgentLoopMiddleware` | Allowed (MA-5) |
 | The application's own middleware | Allowed. One that replaces the empty response can invent an answer, but `mowa.run()` still reports the pause, because it knows the state from its last read or write |
 | Compaction, own history providers, `require_per_service_call_history_persistence` | Allowed |
@@ -133,7 +133,7 @@ The framework runs the tool calls of one message at the same time.
 | M14 | Lost write, and an error in `on_result`: raises after the session is saved. A new run sends nothing | MA-28 |
 | M15 | Both limits just after a write: the pause is reported | MA-29 |
 | M16 | `AgentLoopMiddleware`, `ToolApprovalMiddleware`, compaction, a middleware that replaces the empty response, history saved for each model call | Section 7, MA-3 |
-| M17 | A workflow executor: wait, early answer, resume from a checkpoint in a new process, and from one taken before the write | Section 7 |
+| M17 | A workflow executor: wait, early answer, resume from a checkpoint in a new process, and from one taken before the write: the old `expect` is refused, a new one is recorded as a second proposal with an effect of its own | Section 7 |
 | M18 | The model fails after a write, and the application runs again with the same prompt | MA-19, MA-22 |
 
 ## 11. Quickstart must show

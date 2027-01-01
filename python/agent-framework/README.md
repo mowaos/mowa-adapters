@@ -106,8 +106,13 @@ class CaseStep(Executor):
         self.reference, self.session = state["reference"], AgentSession.from_dict(state["session"])
 ```
 
-Restoring a checkpoint from before a proposal is safe: the model is told what has happened since, and the host refuses
-the same proposal as `STALE`.
+**Always resume from the latest checkpoint.** If you go back to one from before a proposal, the model is told what has
+happened since, but it is also asked your question again. It can then make the same proposal a second time, even if a
+person rejected the first. The host accepts that as a new proposal, which needs its own decision.
+
+**Never go back to before a proposal whose action has already run.** If a person approves the second proposal, the action
+runs again. Its `effectId` is new, so a check that an action runs once per effect doesn't stop it. If you can't rule this
+out, also check for something that identifies the action itself, such as the number of the invoice to pay.
 
 **Don't propose from a tool or a `@step` function that you wrote yourself.** Workflows run these again after a failure.
 If yours reads the case for a fresh `expect` first, the step is recorded twice. An agent used directly as a workflow

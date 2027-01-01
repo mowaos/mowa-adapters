@@ -2,7 +2,7 @@
 
 Each package has its own version, and a tag such as `mowa-langgraph-v0.2.0`.
 
-## mowa-agent-framework 0.1.0
+## mowa-agent-framework 0.1.0 (2027-01-01)
 
 First version: `mowa.run` lets agents made with Microsoft Agent Framework work on MO·WA cases, also in a step of a
 workflow.

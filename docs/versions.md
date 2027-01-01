@@ -37,12 +37,15 @@ it has an environment of its own.
   versions. The tests of `mowa-pydantic-ai` also run each week against the newest one.
 - **`mowa-agent-framework` 0.1.0** was tested with `agent-framework-core` 1.29.0, `mowa-adapter-core` 0.2.0 and host
   0.15.3 on Python 3.11, 3.12 and 3.13. `agent-framework-core` may be any 1.x from 1.29. The tests also run each week
-  against the newest one. It needs `opentelemetry-api` 1.39 or later. It has not been tried with a live model yet.
+  against the newest one. It needs `opentelemetry-api` 1.39 or later.
 - **Tried with live models:** Gemini 4 Neon and Gemini 3.8 Flash, on made-up tasks against a local host, in December
-  2026. After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were
+  2026 and January 2027. After the wording changes in `mowa-adapter-core` 0.1.1, both passed all 35 runs of the six cases that were
   repeated. With 0.1.0, Flash had problems in 9 of the same 35. Those runs used LangChain and LangGraph. With
-  `mowa-openai-agents` 0.1.0, `mowa-pydantic-ai` 0.1.0 and `mowa-crewai` 0.1.0, both models passed all 24 runs of six
-  cases. Three to six runs per case find common problems, not rare ones: the host enforces the rules, not the model.
+  `mowa-openai-agents` 0.1.0, `mowa-pydantic-ai` 0.1.0, `mowa-crewai` 0.1.0 and `mowa-agent-framework` 0.1.0, both
+  models passed all 24 runs of six cases. Three to six runs per case find common problems, not rare ones: the host enforces the rules, not the model.
+- **Going back to before a proposal:** with `mowa-agent-framework` 0.1.0, a workflow was restored from a checkpoint made
+  before a proposal that a person had since rejected. In all 8 runs, the model proposed the same call again, and the host
+  recorded it. Nothing ran without a new approval.
 - **CrewAI's own Gemini connection:** both models also passed all 5 runs without a gateway. The stored history doesn't
   keep the signatures of Gemini's tool calls. Gemini accepted all 24 requests of resumed runs without them, but we found
   no written rule for that.
